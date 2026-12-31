@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { InstallAppButton } from "@/components/install-app-button";
 import { playGoldChime } from "@/lib/sound";
 import { createClient } from "@/lib/supabase/client";
 import { getTimeZoneOptions } from "@/lib/timezones";
@@ -261,6 +262,17 @@ export default function SettingsPage() {
             </button>
           </form>
         )}
+      </section>
+
+      <section className="panel rounded-[var(--r-l)] p-6">
+        <h2 className="text-[24px]">Install app</h2>
+        <p className="mt-1 text-sm font-semibold text-muted-foreground">
+          Install CLIMB on your phone or desktop for quick full-screen access
+          from your home screen or dock.
+        </p>
+        <div className="mt-4">
+          <InstallAppButton showWhenUnavailable label="Install CLIMB" />
+        </div>
       </section>
 
       <section className="panel rounded-[var(--r-l)] p-6">

@@ -9,10 +9,13 @@ const PUBLIC_PATHS = new Set([
   "/forgot-password",
   "/update-password",
   "/auth/confirm",
+  "/offline",
+  "/manifest.webmanifest",
+  "/sw.js",
 ]);
 
 function isPublicPath(pathname: string): boolean {
-  return PUBLIC_PATHS.has(pathname);
+  return PUBLIC_PATHS.has(pathname) || pathname.startsWith("/icons/");
 }
 
 export async function updateSession(request: NextRequest) {

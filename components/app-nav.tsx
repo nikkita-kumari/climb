@@ -11,6 +11,7 @@ import {
   Target,
   Users,
 } from "lucide-react";
+import { InstallAppButton } from "@/components/install-app-button";
 import { SoundToggleButton } from "@/components/sound-provider";
 
 const NAV_ITEMS = [
@@ -66,7 +67,8 @@ export function AppNav() {
           })}
         </nav>
 
-        <div className="mt-4 pt-3">
+        <div className="mt-4 space-y-2 pt-3">
+          <InstallAppButton className="w-full text-sm" label="Install app" />
           <SoundToggleButton />
         </div>
       </aside>

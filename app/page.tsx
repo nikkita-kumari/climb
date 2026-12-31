@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InstallAppButton } from "@/components/install-app-button";
 import { SoundToggleButton } from "@/components/sound-provider";
 
 export default function Home() {
@@ -41,6 +42,10 @@ export default function Home() {
               Log in
             </Link>
           </nav>
+
+          <div className="mt-5 flex justify-center">
+            <InstallAppButton label="Install app" />
+          </div>
         </div>
       </header>
     </main>
