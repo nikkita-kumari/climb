@@ -1,0 +1,48 @@
+import type { Metadata, Viewport } from "next";
+import { Fredoka, Lilita_One } from "next/font/google";
+import { SoundProvider } from "@/components/sound-provider";
+import { VillageBackdrop } from "@/components/village-backdrop";
+import "./globals.css";
+
+const lilitaOne = Lilita_One({
+  variable: "--font-lilita-one",
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+});
+
+const fredoka = Fredoka({
+  variable: "--font-fredoka",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "CLIMB — Plan 100 marks. Earn your height.",
+  description:
+    "Plan daily tasks totaling 100 marks, score your progress, earn coins, build streaks, and climb with friends.",
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light",
+  themeColor: "#6bc531",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html
+      lang="en"
+      className={`${lilitaOne.variable} ${fredoka.variable} h-full antialiased`}
+    >
+      <body className="relative min-h-full flex flex-col overflow-x-clip">
+        <VillageBackdrop />
+        <SoundProvider>
+          <div className="relative z-10 flex min-h-dvh flex-1 flex-col">
+            {children}
+          </div>
+        </SoundProvider>
+      </body>
+    </html>
+  );
+}

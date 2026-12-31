@@ -1,0 +1,773 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--parchment-light);
+  --color-foreground: var(--outline);
+  --font-sans: var(--font-fredoka), "Fredoka", system-ui, sans-serif;
+  --font-display: var(--font-lilita-one), "Lilita One", cursive, sans-serif;
+  --font-heading: var(--font-lilita-one), "Lilita One", cursive, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* COC Village semantic tokens */
+  --color-ink: var(--outline);
+  --color-grape: var(--elixir-mid);
+  --color-sky: var(--sky-mid);
+  --color-moss: var(--gem-mid);
+  --color-gold: var(--gold-bright);
+  --color-flame: var(--crimson-mid);
+  --color-snow: var(--grass-mid);
+
+  --color-grass-bright: var(--grass-bright);
+  --color-grass-mid: var(--grass-mid);
+  --color-grass-deep: var(--grass-deep);
+  --color-gold-highlight: var(--gold-highlight);
+  --color-gold-bright: var(--gold-bright);
+  --color-gold-mid: var(--gold-mid);
+  --color-gold-orange: var(--gold-orange);
+  --color-wood-light: var(--wood-light);
+  --color-wood-mid: var(--wood-mid);
+  --color-wood-dark: var(--wood-dark);
+  --color-parchment-light: var(--parchment-light);
+  --color-parchment-mid: var(--parchment-mid);
+  --color-elixir-mid: var(--elixir-mid);
+  --color-gem-mid: var(--gem-mid);
+
+  /* shadcn/ui mapping */
+  --color-ring: var(--gold-bright);
+  --color-input: var(--wood-dark);
+  --color-border: var(--outline);
+  --color-destructive: var(--crimson-mid);
+  --color-accent-foreground: var(--outline);
+  --color-accent: var(--gold-bright);
+  --color-muted-foreground: #6b4c2d;
+  --color-muted: #efe1bc;
+  --color-secondary-foreground: #ffffff;
+  --color-secondary: var(--sky-mid);
+  --color-primary-foreground: #ffffff;
+  --color-primary: var(--gold-mid);
+  --color-popover-foreground: var(--outline);
+  --color-popover: var(--parchment-light);
+  --color-card-foreground: var(--outline);
+  --color-card: var(--parchment-light);
+  --radius-sm: var(--r-s);
+  --radius-md: var(--r-m);
+  --radius-lg: var(--r-l);
+  --radius-xl: calc(var(--r-l) * 1.2);
+}
+
+:root {
+  color-scheme: light;
+
+  /* Exact COC Village Base palette */
+  --grass-bright: #7ed93e;
+  --grass-mid: #6bc531;
+  --grass-deep: #59ae25;
+  --grass-shadow: #47911c;
+
+  --gold-highlight: #fff4a3;
+  --gold-bright: #ffdf33;
+  --gold-mid: #f5b301;
+  --gold-orange: #ff9900;
+
+  --wood-light: #b87a42;
+  --wood-mid: #8f562b;
+  --wood-dark: #6e3f1c;
+
+  --parchment-light: #fbf4df;
+  --parchment-mid: #f7eccd;
+
+  --elixir-light: #f48bff;
+  --elixir-mid: #d938f0;
+  --elixir-dark: #9717ad;
+
+  --gem-light: #9cff7a;
+  --gem-mid: #2be365;
+  --gem-dark: #169c3e;
+
+  --sky-light: #74d3ff;
+  --sky-mid: #249df0;
+  --sky-dark: #1269b8;
+
+  --crimson-light: #ff7e7e;
+  --crimson-mid: #e63232;
+  --crimson-dark: #9b1616;
+
+  --stone-light: #d7dce0;
+  --stone-mid: #a2aaaf;
+  --stone-dark: #737b80;
+
+  --outline: #26160a;
+  --ink: var(--outline);
+
+  --font-display: var(--font-lilita-one), "Lilita One", cursive, sans-serif;
+  --font-body: var(--font-fredoka), "Fredoka", sans-serif;
+  --display: var(--font-display);
+  --body: var(--font-body);
+
+  --r-s: 12px;
+  --r-m: 18px;
+  --r-l: 24px;
+  --radius: 0.75rem;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-body);
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--outline);
+    background-color: var(--grass-mid);
+    /* Sunlit meadow checkerboard lawn grid */
+    background-image:
+      linear-gradient(
+        45deg,
+        var(--grass-bright) 25%,
+        transparent 25%,
+        transparent 75%,
+        var(--grass-bright) 75%
+      ),
+      linear-gradient(
+        45deg,
+        var(--grass-bright) 25%,
+        var(--grass-mid) 25%,
+        var(--grass-mid) 75%,
+        var(--grass-bright) 75%
+      );
+    background-size: 96px 96px;
+    background-position:
+      0 0,
+      48px 48px;
+    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: 0.015em;
+  }
+
+  :where(a:any-link, button, input, select, textarea):focus-visible {
+    outline: 4px solid var(--gold-bright);
+    outline-offset: 4px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Outlined Clash-style display lettering
+ * --------------------------------------------------------------------------- */
+.carved {
+  font-family: var(--font-display);
+  color: #ffffff;
+  text-shadow:
+    -3px -3px 0 #26160a,
+    0 -3px 0 #26160a,
+    3px -3px 0 #26160a,
+    -3px 0 0 #26160a,
+    3px 0 0 #26160a,
+    -3px 3px 0 #26160a,
+    0 3px 0 #26160a,
+    3px 3px 0 #26160a,
+    0 6px 0 #26160a,
+    0 9px 0 rgba(38, 22, 10, 0.35);
+}
+
+.coc-text-stroke {
+  font-family: var(--font-display);
+  color: #ffffff;
+  text-shadow:
+    -2px -2px 0 #26160a,
+    0 -2px 0 #26160a,
+    2px -2px 0 #26160a,
+    -2px 0 0 #26160a,
+    2px 0 0 #26160a,
+    -2px 2px 0 #26160a,
+    0 2px 0 #26160a,
+    2px 2px 0 #26160a,
+    0 3px 0 #26160a;
+}
+
+.coc-ribbon {
+  display: inline-block;
+  width: 100%;
+  border: 3px solid var(--outline);
+  border-radius: var(--r-s);
+  background: linear-gradient(
+    180deg,
+    var(--gold-highlight) 0%,
+    var(--gold-bright) 24%,
+    var(--gold-mid) 78%,
+    var(--gold-orange) 100%
+  );
+  padding: 8px 14px 10px;
+  font-family: var(--font-display);
+  color: #ffffff;
+  text-shadow:
+    -1.5px -1.5px 0 #26160a,
+    1.5px -1.5px 0 #26160a,
+    -1.5px 1.5px 0 #26160a,
+    1.5px 1.5px 0 #26160a,
+    0 2.5px 0 #26160a;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -3px 0 rgba(110, 63, 28, 0.35),
+    0 4px 0 var(--outline);
+}
+
+/* ---------------------------------------------------------------------------
+ * Carved Oak Wood Frame (modals, hero headers, sidebars)
+ * --------------------------------------------------------------------------- */
+.coc-wood-frame {
+  position: relative;
+  border: 4px solid var(--outline);
+  border-radius: var(--r-l);
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 244, 163, 0.08) 0px,
+      rgba(255, 244, 163, 0.08) 3px,
+      transparent 3px,
+      transparent 22px
+    ),
+    linear-gradient(
+      180deg,
+      var(--wood-light) 0%,
+      var(--wood-mid) 52%,
+      var(--wood-dark) 100%
+    );
+  box-shadow:
+    inset 0 3px 0 rgba(255, 244, 163, 0.4),
+    inset 0 -5px 0 rgba(38, 22, 10, 0.45),
+    0 8px 0 var(--outline),
+    0 12px 24px rgba(38, 22, 10, 0.35);
+}
+
+.coc-wood-tab {
+  border: 3px solid var(--outline);
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(180deg, var(--wood-light), var(--wood-dark));
+  color: #fff4df;
+  font-family: var(--font-display);
+  box-shadow: inset 0 2px 0 rgba(255, 244, 163, 0.35);
+}
+
+.coc-wood-tab-active {
+  background: linear-gradient(180deg, var(--parchment-light), var(--parchment-mid));
+  color: var(--outline);
+}
+
+/* ---------------------------------------------------------------------------
+ * Parchment Cream Content Card with Corner Iron Rivets
+ * --------------------------------------------------------------------------- */
+.panel {
+  position: relative;
+  border: 3.5px solid var(--outline);
+  border-radius: var(--r-m);
+  padding: 18px;
+  color: var(--outline);
+  background-color: var(--parchment-light);
+  background-image:
+    /* 4 corner iron rivets */
+    radial-gradient(circle at 12px 12px, #cfd4d8 0 3px, #585f64 3.5px 4.5px, #26160a 5px 6px, transparent 6.5px),
+    radial-gradient(circle at calc(100% - 12px) 12px, #cfd4d8 0 3px, #585f64 3.5px 4.5px, #26160a 5px 6px, transparent 6.5px),
+    radial-gradient(circle at 12px calc(100% - 12px), #cfd4d8 0 3px, #585f64 3.5px 4.5px, #26160a 5px 6px, transparent 6.5px),
+    radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #cfd4d8 0 3px, #585f64 3.5px 4.5px, #26160a 5px 6px, transparent 6.5px),
+    /* subtle parchment shading */
+    linear-gradient(180deg, var(--parchment-light) 0%, var(--parchment-mid) 100%);
+  box-shadow:
+    inset 0 0 0 3px #e5d1a3,
+    inset 0 -4px 0 #d4ba86,
+    0 5px 0 var(--outline),
+    0 8px 16px rgba(38, 22, 10, 0.22);
+}
+
+/* ---------------------------------------------------------------------------
+ * Chunky 3D Glossy Buttons & Badges
+ * --------------------------------------------------------------------------- */
+.bubble {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--outline);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -5px 0 rgba(0, 0, 0, 0.28),
+    0 5px 0 var(--outline);
+}
+
+.bubble::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  inset-inline-start: 10px;
+  width: calc(100% - 20px);
+  max-width: 120px;
+  height: 7px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.15));
+  pointer-events: none;
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  inset-inline-end: 12px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.65);
+  pointer-events: none;
+}
+
+/* Elixir Purple (replaces .grape) */
+.grape {
+  background: linear-gradient(180deg, #f39bff 0%, var(--elixir-mid) 48%, var(--elixir-dark) 100%);
+  color: #ffffff;
+  text-shadow:
+    -1.5px -1.5px 0 #26160a,
+    1.5px -1.5px 0 #26160a,
+    -1.5px 1.5px 0 #26160a,
+    1.5px 1.5px 0 #26160a,
+    0 2.5px 0 #26160a;
+}
+
+/* Sky Info (replaces .sky) */
+.sky {
+  background: linear-gradient(180deg, var(--sky-light) 0%, var(--sky-mid) 52%, var(--sky-dark) 100%);
+  color: #ffffff;
+  text-shadow:
+    -1.5px -1.5px 0 #26160a,
+    1.5px -1.5px 0 #26160a,
+    -1.5px 1.5px 0 #26160a,
+    1.5px 1.5px 0 #26160a,
+    0 2.5px 0 #26160a;
+}
+
+/* Upgrade Green (replaces .moss) */
+.moss {
+  background: linear-gradient(180deg, #9cf75c 0%, #4ec922 50%, #2d8710 100%);
+  color: #ffffff;
+  text-shadow:
+    -1.5px -1.5px 0 #26160a,
+    1.5px -1.5px 0 #26160a,
+    -1.5px 1.5px 0 #26160a,
+    1.5px 1.5px 0 #26160a,
+    0 2.5px 0 #26160a;
+}
+
+/* Golden Primary (replaces .gold) */
+.gold {
+  background: linear-gradient(
+    180deg,
+    var(--gold-highlight) 0%,
+    var(--gold-bright) 28%,
+    var(--gold-mid) 68%,
+    var(--gold-orange) 100%
+  );
+  color: #ffffff;
+  text-shadow:
+    -1.5px -1.5px 0 #26160a,
+    1.5px -1.5px 0 #26160a,
+    -1.5px 1.5px 0 #26160a,
+    1.5px 1.5px 0 #26160a,
+    0 2.5px 0 #26160a;
+}
+
+/* Crimson Danger (replaces .flame) */
+.flame {
+  background: linear-gradient(180deg, var(--crimson-light) 0%, var(--crimson-mid) 52%, var(--crimson-dark) 100%);
+  color: #ffffff;
+  text-shadow:
+    -1.5px -1.5px 0 #26160a,
+    1.5px -1.5px 0 #26160a,
+    -1.5px 1.5px 0 #26160a,
+    1.5px 1.5px 0 #26160a,
+    0 2.5px 0 #26160a;
+}
+
+/* Ensure inner text inside colored banner panels stays super legible */
+.bubble.sky p,
+.bubble.sky h2,
+.bubble.sky li,
+.bubble.gold p,
+.bubble.moss p,
+.bubble.flame p {
+  text-shadow: none;
+}
+
+.bubble.sky h2,
+.bubble.moss h2 {
+  text-shadow:
+    -1.5px -1.5px 0 #26160a,
+    1.5px -1.5px 0 #26160a,
+    -1.5px 1.5px 0 #26160a,
+    1.5px 1.5px 0 #26160a,
+    0 2.5px 0 #26160a;
+}
+
+.climb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 48px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  padding: 13px 22px 17px;
+  border-radius: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.08s cubic-bezier(0.3, 1.5, 0.5, 1),
+    filter 0.12s ease;
+}
+
+.climb-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.climb-btn:active:not(:disabled) {
+  transform: translateY(4px) scale(1.025, 0.94);
+  box-shadow:
+    inset 0 -2px 0 rgba(0, 0, 0, 0.25),
+    0 1px 0 var(--outline);
+}
+
+/* Disabled Stone button */
+.climb-btn:disabled {
+  background: linear-gradient(180deg, var(--stone-light) 0%, var(--stone-mid) 55%, var(--stone-dark) 100%);
+  color: #f4f6f7;
+  text-shadow:
+    -1px -1px 0 #26160a,
+    1px -1px 0 #26160a,
+    -1px 1px 0 #26160a,
+    1px 1px 0 #26160a;
+  opacity: 0.9;
+  cursor: not-allowed;
+}
+
+.num {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.pill {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  padding: 7px 14px 10px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+ * Recessed Resource / Progress Bars (Gold Storage, Elixir, Season Pass)
+ * --------------------------------------------------------------------------- */
+.trail {
+  height: 32px;
+  border-radius: 99px;
+  background: #3a2210;
+  border: 3px solid var(--outline);
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset 0 4px 6px rgba(0, 0, 0, 0.55),
+    0 2px 0 rgba(255, 244, 163, 0.35);
+}
+
+.trail-fill {
+  height: 100%;
+  border-radius: 99px;
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.2) 0 12px,
+      transparent 12px 24px
+    ),
+    linear-gradient(180deg, #a7ff6b 0%, var(--gem-mid) 48%, var(--gem-dark) 100%);
+  box-shadow:
+    inset 0 4px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+  transition: width 0.3s ease;
+}
+
+.trail-fill-gold {
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.22) 0 12px,
+      transparent 12px 24px
+    ),
+    linear-gradient(180deg, var(--gold-highlight) 0%, var(--gold-bright) 42%, var(--gold-orange) 100%);
+}
+
+.trail-fill-elixir {
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.22) 0 12px,
+      transparent 12px 24px
+    ),
+    linear-gradient(180deg, var(--elixir-light) 0%, var(--elixir-mid) 52%, var(--elixir-dark) 100%);
+}
+
+.trail-mark {
+  position: absolute;
+  inset-inline-start: 21%;
+  top: 0;
+  bottom: 0;
+  border-inline-start: 4px dashed var(--gold-highlight);
+  filter: drop-shadow(0 0 2px #26160a);
+}
+
+/* Highlighted player rank row */
+.rank-me {
+  background: linear-gradient(
+    180deg,
+    var(--gold-highlight) 0%,
+    var(--gold-bright) 38%,
+    var(--gold-mid) 100%
+  );
+  color: var(--outline);
+  border: 3px solid var(--outline);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    0 3px 0 var(--outline);
+}
+
+/* Wooden & Parchment Form Controls */
+.climb-input {
+  width: 100%;
+  min-block-size: 48px;
+  border-radius: 14px;
+  border: 3px solid var(--wood-dark);
+  background: #fffdf5;
+  color: var(--outline);
+  padding: 10px 14px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow:
+    inset 0 3px 0 rgba(110, 63, 28, 0.14),
+    0 2px 0 rgba(255, 244, 163, 0.5);
+}
+
+.climb-input::placeholder {
+  color: #9b7f5a;
+  opacity: 0.9;
+}
+
+.climb-input:focus-visible {
+  border-color: var(--outline);
+  box-shadow: 0 0 0 4px var(--gold-bright);
+  outline: none;
+}
+
+/* Builder's Wood & Parchment Modal Dialog */
+.climb-dialog {
+  margin: auto;
+  width: min(92vw, 480px);
+  border: 4px solid var(--outline);
+  border-radius: var(--r-l);
+  background-color: var(--parchment-light);
+  background-image:
+    radial-gradient(circle at 14px 14px, #cfd4d8 0 3px, #585f64 3.5px 4.5px, #26160a 5px 6px, transparent 6.5px),
+    radial-gradient(circle at calc(100% - 14px) 14px, #cfd4d8 0 3px, #585f64 3.5px 4.5px, #26160a 5px 6px, transparent 6.5px),
+    radial-gradient(circle at 14px calc(100% - 14px), #cfd4d8 0 3px, #585f64 3.5px 4.5px, #26160a 5px 6px, transparent 6.5px),
+    radial-gradient(circle at calc(100% - 14px) calc(100% - 14px), #cfd4d8 0 3px, #585f64 3.5px 4.5px, #26160a 5px 6px, transparent 6.5px),
+    linear-gradient(180deg, var(--parchment-light) 0%, var(--parchment-mid) 100%);
+  color: var(--outline);
+  padding: 24px;
+  box-shadow:
+    inset 0 0 0 6px var(--wood-mid),
+    inset 0 0 0 9px var(--outline),
+    0 10px 0 var(--outline),
+    0 18px 40px rgba(38, 22, 10, 0.55);
+}
+
+.climb-dialog::backdrop {
+  background: rgb(38 22 10 / 0.62);
+  backdrop-filter: blur(2px);
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 12px;
+  inset-inline-start: 12px;
+  z-index: 60;
+  border-radius: var(--r-s);
+  border: 3px solid var(--outline);
+  background: var(--gold-bright);
+  color: var(--outline);
+  padding: 10px 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * Living Village Base Animations
+ * --------------------------------------------------------------------------- */
+@keyframes coc-sway {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
+
+@keyframes coc-flicker {
+  0%,
+  100% {
+    transform: scaleY(1) scaleX(1);
+    opacity: 0.95;
+  }
+  35% {
+    transform: scaleY(1.16) scaleX(0.92);
+    opacity: 1;
+  }
+  70% {
+    transform: scaleY(0.92) scaleX(1.06);
+    opacity: 0.9;
+  }
+}
+
+@keyframes coc-ember-rise {
+  0% {
+    transform: translateY(0) translateX(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-48px) translateX(10px) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes coc-firefly {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(0.8);
+    opacity: 0.2;
+  }
+  25% {
+    transform: translate(18px, -14px) scale(1.15);
+    opacity: 1;
+  }
+  60% {
+    transform: translate(-12px, -26px) scale(0.95);
+    opacity: 0.7;
+  }
+  85% {
+    transform: translate(-20px, -6px) scale(1.05);
+    opacity: 0.35;
+  }
+}
+
+@keyframes coc-cloud-drift {
+  0% {
+    transform: translateX(-28vw);
+  }
+  100% {
+    transform: translateX(128vw);
+  }
+}
+
+@keyframes coc-stream-shimmer {
+  0% {
+    transform: translateY(-10px);
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(18px);
+    opacity: 0.25;
+  }
+}
+
+.coc-sway {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: coc-sway 4.8s ease-in-out infinite;
+}
+
+.coc-sway-slow {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: coc-sway 6.2s ease-in-out infinite reverse;
+}
+
+.coc-flicker {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: coc-flicker 0.8s ease-in-out infinite;
+}
+
+.coc-ember {
+  animation: coc-ember-rise 2.2s ease-out infinite;
+}
+
+.coc-firefly {
+  animation: coc-firefly 7s ease-in-out infinite;
+}
+
+.coc-cloud {
+  animation: coc-cloud-drift 42s linear infinite;
+}
+
+.coc-shimmer {
+  animation: coc-stream-shimmer 2.8s ease-in-out infinite;
+}
+
+@media (forced-colors: active) {
+  .bubble,
+  .panel,
+  .coc-wood-frame,
+  .coc-ribbon {
+    border: 2px solid CanvasText;
+  }
+
+  .carved,
+  .coc-text-stroke {
+    color: CanvasText;
+    text-shadow: none;
+  }
+
+  :where(a:any-link, button, input, select, textarea):focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
