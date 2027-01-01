@@ -92,10 +92,10 @@ export function StatChip({
 }) {
   const iconBg =
     tone === "green"
-      ? "bg-[#e3f7dc] text-[#1c5c12] border-[#96d887]"
+      ? "bg-[var(--green-soft)] text-[var(--green-text)] border-[var(--green-border)]"
       : tone === "blue"
-        ? "bg-[#e3f2fd] text-[#144d7a] border-[#97c8ef]"
-        : "bg-[#fff2be] text-[#8a5d00] border-[#e4c158]";
+        ? "bg-[var(--blue-soft)] text-[var(--blue-text)] border-[var(--blue-border)]"
+        : "bg-[var(--gold-soft)] text-[var(--gold-text)] border-[#e4c158]";
 
   return (
     <div className="stat-chip">
@@ -181,7 +181,7 @@ export function EmptyState({
       {icon ? (
         <span
           aria-hidden="true"
-          className="mb-3 flex size-12 items-center justify-center rounded-[14px] border-2 border-border bg-parchment-mid text-[#6e4b28]"
+          className="mb-3 flex size-12 items-center justify-center rounded-[14px] border-2 border-border bg-parchment-mid text-muted-foreground"
         >
           {icon}
         </span>

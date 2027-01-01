@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SoundToggleButton } from "@/components/sound-provider";
+import { ThemeToggleButton } from "@/components/theme-provider";
 
 type AuthCardProps = {
   title: string;
@@ -19,7 +20,10 @@ export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
         >
           CLIMB
         </Link>
-        <SoundToggleButton compact />
+        <div className="flex items-center gap-2">
+          <ThemeToggleButton compact />
+          <SoundToggleButton compact />
+        </div>
       </div>
 
       <section className="panel panel-featured p-6 sm:p-7">

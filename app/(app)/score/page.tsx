@@ -517,7 +517,7 @@ function ScoreInner() {
               {tasks.map((task) => (
                 <div
                   key={task.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-border-soft bg-[#fffdf8] px-3.5 py-2.5"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-border-soft bg-input-surface px-3.5 py-2.5"
                 >
                   <div className="min-w-0 flex-1">
                     <label
@@ -620,12 +620,12 @@ function ScoreInner() {
                 </strong>
               </div>
               {preview.deduction > 0 ? (
-                <p className="pt-1 text-xs font-bold text-[#7d1b1b]">
+                <p className="pt-1 text-xs font-bold text-danger-text">
                   Streak breaks: {preview.deduction} coins deducted after earned
                   coins.
                 </p>
               ) : (
-                <p className="pt-1 text-xs font-bold text-[#1c5c12]">
+                <p className="pt-1 text-xs font-bold text-success-text">
                   {preview.outcome === "qualified"
                     ? "Qualifying score (21+): streak continues!"
                     : "Score below 21: no active streak to deduct."}

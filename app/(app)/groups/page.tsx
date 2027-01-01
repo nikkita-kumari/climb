@@ -271,7 +271,7 @@ export default function GroupsPage() {
                   className="flex items-center justify-between gap-3 py-3 no-underline hover:text-espresso"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="flex size-9 items-center justify-center rounded-[10px] border border-border-soft bg-parchment-mid text-[#6e4b28]">
+                    <span className="flex size-9 items-center justify-center rounded-[10px] border border-border-soft bg-parchment-mid text-muted-foreground">
                       <Users className="size-4" aria-hidden="true" />
                     </span>
                     <div>

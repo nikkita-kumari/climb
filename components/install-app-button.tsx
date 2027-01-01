@@ -117,7 +117,7 @@ export function InstallAppButton({
           </div>
 
           {canShowIos ? (
-            <ol className="list-decimal space-y-2 ps-5 text-sm font-semibold text-[#6e3f1c]">
+            <ol className="list-decimal space-y-2 ps-5 text-sm font-semibold text-text-body">
               <li>
                 Tap the <Share2 className="inline size-4" aria-hidden="true" />{" "}
                 <strong>Share</strong> button in Safari.
@@ -131,7 +131,7 @@ export function InstallAppButton({
               </li>
             </ol>
           ) : (
-            <div className="space-y-2 text-sm font-semibold text-[#6e3f1c]">
+            <div className="space-y-2 text-sm font-semibold text-text-body">
               <p>
                 <strong>Desktop (Chrome / Edge):</strong> click the{" "}
                 <strong>Install CLIMB</strong> icon in the address bar (or

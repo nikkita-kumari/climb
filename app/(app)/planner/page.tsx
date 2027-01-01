@@ -467,7 +467,7 @@ function PlannerInner() {
             {tasks.map((task, idx) => (
               <div
                 key={task.key}
-                className="flex flex-wrap items-center gap-2 rounded-[12px] border border-border-soft bg-[#fffdf8] p-2.5 sm:flex-nowrap"
+                className="flex flex-wrap items-center gap-2 rounded-[12px] border border-border-soft bg-input-surface p-2.5 sm:flex-nowrap"
               >
                 <span
                   aria-hidden="true"

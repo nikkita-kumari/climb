@@ -487,7 +487,7 @@ export default function DashboardPage() {
                         <span className="num text-[12px] text-espresso">
                           {day.score !== null ? day.score : "–"}
                         </span>
-                        <div className="flex h-[96px] w-full max-w-[38px] items-end overflow-hidden rounded-[8px] border-[1.5px] border-border-soft bg-[#efe2c4]">
+                        <div className="flex h-[96px] w-full max-w-[38px] items-end overflow-hidden rounded-[8px] border-[1.5px] border-border-soft bg-[var(--track-empty)]">
                           {pct > 0 ? (
                             <div
                               className={`w-full transition-all duration-300 ${barColor}`}
@@ -537,7 +537,7 @@ export default function DashboardPage() {
               </h2>
               <Link
                 href="/notifications"
-                className="text-xs font-bold text-[#6e4b28] hover:underline"
+                className="text-xs font-bold text-muted-foreground hover:text-espresso hover:underline"
               >
                 View all
               </Link>

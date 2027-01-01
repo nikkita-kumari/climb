@@ -14,10 +14,7 @@ function LoginContent() {
   return (
     <div className="space-y-4">
       {urlError ? (
-        <p
-          role="alert"
-          className="rounded-[var(--r-s)] border-[3px] border-ink bg-[#ffdddd] px-3 py-2 text-sm font-bold text-[#6e0f0f]"
-        >
+        <p role="alert" className="alert alert-error">
           {urlError}
         </p>
       ) : null}

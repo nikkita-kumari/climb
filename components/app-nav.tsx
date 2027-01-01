@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { InstallAppButton } from "@/components/install-app-button";
 import { SoundToggleButton } from "@/components/sound-provider";
+import { ThemeToggleButton } from "@/components/theme-provider";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", shortLabel: "Home", Icon: LayoutDashboard },
@@ -56,7 +57,7 @@ export function AppNav() {
                 aria-current={active ? "page" : undefined}
                 className={
                   active
-                    ? "flex min-h-[42px] items-center gap-3 rounded-[12px] border-2 border-ink bg-gold px-3 text-[15px] font-bold text-espresso no-underline shadow-[0_2px_0_#2c1a0e]"
+                    ? "flex min-h-[42px] items-center gap-3 rounded-[12px] border-2 border-ink bg-gold px-3 text-[15px] font-bold text-[#2c1a0e] no-underline shadow-[0_2px_0_#1f1108]"
                     : "flex min-h-[42px] items-center gap-3 rounded-[12px] border-2 border-transparent px-3 text-[15px] font-semibold text-[#f8ecd6] no-underline transition-colors hover:bg-[#5e3518]/65 hover:text-white"
                 }
               >
@@ -69,6 +70,7 @@ export function AppNav() {
 
         <div className="mt-4 space-y-2 border-t border-[#f8ecd6]/15 pt-3">
           <InstallAppButton className="w-full" label="Install app" />
+          <ThemeToggleButton />
           <SoundToggleButton />
         </div>
       </aside>

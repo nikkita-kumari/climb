@@ -305,7 +305,7 @@ function GroupDetailInner() {
                     className={
                       entry.is_me
                         ? "rank-me flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-sm font-bold"
-                        : "flex items-center justify-between rounded-[12px] border border-border-soft bg-[#fffdf8] px-3.5 py-2.5 text-sm font-semibold text-espresso"
+                        : "flex items-center justify-between rounded-[12px] border border-border-soft bg-input-surface px-3.5 py-2.5 text-sm font-semibold text-espresso"
                     }
                   >
                     <span>

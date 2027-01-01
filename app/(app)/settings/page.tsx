@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { GameCard, PageHeader } from "@/components/game-ui";
 import { InstallAppButton } from "@/components/install-app-button";
+import { ThemeSelector } from "@/components/theme-provider";
 import { playGoldChime } from "@/lib/sound";
 import { createClient } from "@/lib/supabase/client";
 import { getTimeZoneOptions } from "@/lib/timezones";
@@ -267,6 +268,16 @@ export default function SettingsPage() {
             </button>
           </form>
         )}
+      </GameCard>
+
+      <GameCard>
+        <h2 className="section-title">Appearance</h2>
+        <p className="mt-1 text-sm font-medium text-muted-foreground">
+          Switch between sunlit day, moonlit dark, or follow your device setting.
+        </p>
+        <div className="mt-3">
+          <ThemeSelector />
+        </div>
       </GameCard>
 
       <GameCard>

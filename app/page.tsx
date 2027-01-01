@@ -1,11 +1,13 @@
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { InstallAppButton } from "@/components/install-app-button";
 import { SoundToggleButton } from "@/components/sound-provider";
+import { ThemeToggleButton } from "@/components/theme-provider";
 
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-[540px] flex-1 flex-col items-center justify-center px-4 py-12">
-      <div className="mb-4 flex w-full justify-end">
+      <div className="mb-4 flex w-full justify-end gap-2">
+        <ThemeToggleButton compact />
         <SoundToggleButton compact />
       </div>
 

@@ -58,7 +58,7 @@ export function GoogleSignInButton({
         type="button"
         disabled={loading}
         onClick={handleGoogleSignIn}
-        className="btn btn-primary w-full gap-3 bg-gradient-to-b from-[#ffffff] to-[#f4ecda] font-sans font-bold text-espresso"
+        className="btn btn-primary w-full gap-3 bg-gradient-to-b from-[#ffffff] to-[#f4ecda] font-sans font-bold text-[#2c1a0e]"
       >
         <svg
           aria-hidden="true"

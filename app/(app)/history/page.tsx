@@ -311,8 +311,8 @@ export default function HistoryPage() {
                             <span
                               className={
                                 tx.amount < 0
-                                  ? "num text-sm text-[#a62727]"
-                                  : "num text-sm text-[#1c5c12]"
+                                  ? "num text-sm text-danger-text"
+                                  : "num text-sm text-success-text"
                               }
                             >
                               {tx.amount > 0 ? `+${tx.amount}` : tx.amount}
