@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { InstallAppButton } from "@/components/install-app-button";
 import { SoundToggleButton } from "@/components/sound-provider";
 
@@ -25,26 +25,12 @@ export default function Home() {
             Plan 100 marks. Earn your height.
           </p>
 
-          <nav
-            aria-label="Account"
-            className="mt-8 flex flex-wrap items-center justify-center gap-4"
-          >
-            <Link
-              href="/signup"
-              className="bubble gold climb-btn min-w-[164px] text-xl"
-            >
-              Sign up
-            </Link>
-            <Link
-              href="/login"
-              className="bubble moss climb-btn min-w-[164px] text-xl"
-            >
-              Log in
-            </Link>
-          </nav>
-
-          <div className="mt-5 flex justify-center">
-            <InstallAppButton label="Install app" />
+          <div className="mx-auto mt-8 flex max-w-[320px] flex-col items-center gap-3">
+            <GoogleSignInButton
+              nextPath="/dashboard"
+              label="Continue with Google"
+            />
+            <InstallAppButton label="Install app" className="w-full" />
           </div>
         </div>
       </header>

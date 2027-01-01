@@ -228,10 +228,13 @@ declare
   v_name text;
   v_tz text;
 begin
-  v_name := nullif(btrim(coalesce(new.raw_user_meta_data->>'display_name', '')), '');
-  if v_name is null then
-    v_name := coalesce(nullif(split_part(coalesce(new.email, ''), '@', 1), ''), 'Climber');
-  end if;
+  v_name := coalesce(
+    nullif(btrim(new.raw_user_meta_data->>'display_name'), ''),
+    nullif(btrim(new.raw_user_meta_data->>'full_name'), ''),
+    nullif(btrim(new.raw_user_meta_data->>'name'), ''),
+    nullif(split_part(coalesce(new.email, ''), '@', 1), ''),
+    'Climber'
+  );
   v_name := left(v_name, 80);
 
   v_tz := nullif(btrim(coalesce(new.raw_user_meta_data->>'time_zone', '')), '');
