@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
 import { Fredoka, Lilita_One } from "next/font/google";
 import { PwaRegister } from "@/components/pwa-register";
 import { SoundProvider } from "@/components/sound-provider";
@@ -49,7 +50,7 @@ export const viewport: Viewport = {
   themeColor: "#6bc531",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
