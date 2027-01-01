@@ -98,7 +98,7 @@ export function InstallAppButton({
       <button
         type="button"
         onClick={handleClick}
-        className={`bubble sky climb-btn gap-2 ${className}`}
+        className={`btn btn-secondary btn-sm ${className}`}
       >
         <Download className="size-4 shrink-0" aria-hidden="true" />
         <span>{label}</span>
@@ -153,9 +153,9 @@ export function InstallAppButton({
             <button
               type="button"
               onClick={() => iosDialogRef.current?.close()}
-              className="bubble gold climb-btn"
+              className="btn btn-primary"
             >
-              Got it!
+              Got it
             </button>
           </div>
         </div>

@@ -1,7 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
+import { GameCard, PageHeader, StatusBadge } from "@/components/game-ui";
 import { createClient } from "@/lib/supabase/client";
 import type { NotificationRow } from "@/lib/types";
 
@@ -24,7 +26,6 @@ export default function NotificationsPage() {
           return;
         }
 
-        // Hide resolved reminders.
         const { data, error: fetchErr } = await supabase
           .from("notifications")
           .select(
@@ -78,86 +79,109 @@ export default function NotificationsPage() {
   const read = items.filter((n) => Boolean(n.read_at));
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="carved text-[38px] sm:text-[46px]">Notifications</h1>
-        <p className="mt-1 inline-block rounded-full border-2 border-ink bg-parchment-light/95 px-3 py-0.5 text-sm font-bold text-[#6e3f1c]">
-          Active reminders and group updates. Resolved reminders are hidden
-          automatically.
-        </p>
-      </header>
+    <div className="space-y-5">
+      <PageHeader
+        title="Alerts"
+        subtitle="Active reminders and group updates. Completed reminders clear automatically."
+      />
 
       {error ? (
-        <p
-          role="alert"
-          className="rounded-[var(--r-m)] border-[3px] border-ink bg-[#ffdddd] px-4 py-3 text-sm font-bold text-[#6e0f0f]"
-        >
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       ) : null}
 
       {loading ? (
-        <p className="panel rounded-[var(--r-l)] p-6 text-sm font-semibold">
-          Loading notifications...
-        </p>
+        <GameCard>
+          <p className="text-sm font-medium text-muted-foreground">
+            Loading alerts...
+          </p>
+        </GameCard>
       ) : items.length === 0 ? (
-        <section className="panel rounded-[var(--r-l)] p-6 text-center">
-          <p className="font-extrabold">All caught up!</p>
-          <p className="mt-1 text-sm font-semibold text-muted-foreground">
+        <GameCard>
+          <p className="text-sm font-bold text-espresso">All caught up</p>
+          <p className="mt-1 text-sm font-medium text-muted-foreground">
             You have no active reminders or group alerts right now.
           </p>
-        </section>
+        </GameCard>
       ) : (
-        <div className="space-y-6">
-          <section className="space-y-3">
-            <h2 className="text-[22px]">Unread ({unread.length})</h2>
+        <div className="space-y-4">
+          <GameCard>
+            <div className="mb-2 flex items-center gap-2">
+              <h2 className="section-title">Unread</h2>
+              <StatusBadge tone={unread.length > 0 ? "warning" : "neutral"}>
+                {unread.length}
+              </StatusBadge>
+            </div>
+
             {unread.length === 0 ? (
-              <p className="text-sm font-semibold text-muted-foreground">
-                No unread notifications.
+              <p className="text-sm font-medium text-muted-foreground">
+                No unread alerts.
               </p>
             ) : (
-              <ul className="space-y-3">
+              <ul className="divide-y divide-border/20">
                 {unread.map((item) => (
                   <li key={item.id}>
                     <button
                       type="button"
                       onClick={() => openNotification(item)}
-                      className="panel w-full rounded-[var(--r-m)] border-[3.5px] border-ink bg-gold p-4 text-start text-[#26160a]"
+                      className="flex w-full items-center justify-between gap-3 py-3 text-start transition-colors hover:bg-gold-soft/60"
                     >
-                      <p className="font-display text-lg">{item.title}</p>
-                      <p className="mt-1 text-sm font-semibold">{item.body}</p>
+                      <div className="min-w-0">
+                        <p className="flex items-center gap-2 text-sm font-bold text-espresso">
+                          <span
+                            aria-hidden="true"
+                            className="size-2 shrink-0 rounded-full bg-gold-orange"
+                          />
+                          {item.title}
+                        </p>
+                        <p className="mt-0.5 ps-4 text-xs font-medium text-muted-foreground">
+                          {item.body}
+                        </p>
+                      </div>
+                      <ChevronRight
+                        className="size-4 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
                     </button>
                   </li>
                 ))}
               </ul>
             )}
-          </section>
+          </GameCard>
 
-          <section className="space-y-3">
-            <h2 className="text-[22px]">Read ({read.length})</h2>
-            {read.length === 0 ? (
-              <p className="text-sm font-semibold text-muted-foreground">
-                No read notifications yet.
-              </p>
-            ) : (
-              <ul className="space-y-3">
+          {read.length > 0 ? (
+            <GameCard>
+              <div className="mb-2 flex items-center gap-2">
+                <h2 className="section-title">Read</h2>
+                <StatusBadge tone="neutral">{read.length}</StatusBadge>
+              </div>
+              <ul className="divide-y divide-border/20">
                 {read.map((item) => (
                   <li key={item.id}>
                     <button
                       type="button"
                       onClick={() => openNotification(item)}
-                      className="panel w-full rounded-[var(--r-m)] p-4 text-start hover:bg-muted"
+                      className="flex w-full items-center justify-between gap-3 py-3 text-start opacity-80 transition-opacity hover:opacity-100"
                     >
-                      <p className="font-extrabold">{item.title}</p>
-                      <p className="mt-1 text-sm font-semibold text-muted-foreground">
-                        {item.body}
-                      </p>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-espresso">
+                          {item.title}
+                        </p>
+                        <p className="mt-0.5 text-xs font-medium text-muted-foreground">
+                          {item.body}
+                        </p>
+                      </div>
+                      <ChevronRight
+                        className="size-4 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
                     </button>
                   </li>
                 ))}
               </ul>
-            )}
-          </section>
+            </GameCard>
+          ) : null}
         </div>
       )}
     </div>

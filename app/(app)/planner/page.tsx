@@ -2,8 +2,14 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Plus, Trash2, Lock } from "lucide-react";
+import { Lock, Plus, Trash2 } from "lucide-react";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  GameCard,
+  PageHeader,
+  ProgressMeter,
+  StatusBadge,
+} from "@/components/game-ui";
 import { playElixirBloop, playGoldChime } from "@/lib/sound";
 import { createClient } from "@/lib/supabase/client";
 import { formatLocalDate } from "@/lib/timezones";
@@ -143,7 +149,9 @@ function PlannerInner() {
         await loadPlanForDate(prof.id, initialDate);
       } catch (err) {
         if (active) {
-          setError(err instanceof Error ? err.message : "Could not load planner.");
+          setError(
+            err instanceof Error ? err.message : "Could not load planner."
+          );
         }
       } finally {
         if (active) setLoading(false);
@@ -199,7 +207,10 @@ function PlannerInner() {
     );
 
     if (requireHundred && cleaned.length === 0) {
-      return { payload: null, message: "Add at least one task before finalizing." };
+      return {
+        payload: null,
+        message: "Add at least one task before finalizing.",
+      };
     }
 
     const payload: { title: string; assigned_marks: number }[] = [];
@@ -235,14 +246,14 @@ function PlannerInner() {
     if (total > 100) {
       return {
         payload: null,
-        message: `Total marks cannot exceed 100 (currently ${total}).`,
+        message: `Total points cannot exceed 100 (currently ${total}).`,
       };
     }
 
     if (requireHundred && total !== 100) {
       return {
         payload: null,
-        message: `Assign all 100 marks before finalizing (${100 - total} left).`,
+        message: `Allocate ${100 - total} more points to finalize.`,
       };
     }
 
@@ -332,167 +343,142 @@ function PlannerInner() {
       : remaining < 0
         ? `${Math.abs(remaining)} over 100`
         : plan?.status === "finalized"
-          ? "Update finalized plan"
+          ? "Update plan"
           : "Finalize plan";
 
   const isSelectedToday = selectedDate === today;
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="carved text-[38px] sm:text-[46px]">Planner</h1>
-          <p className="mt-1 inline-block rounded-full border-2 border-ink bg-parchment-light/95 px-3 py-0.5 text-sm font-bold text-[#6e3f1c]">
-            Allocate exactly 100 marks
-            {profile ? ` · Time zone: ${profile.time_zone}` : ""}.
-          </p>
-        </div>
-
-        <div
-          role="group"
-          aria-label="Choose planning day"
-          className="flex flex-wrap gap-2"
-        >
-          {today ? (
-            <button
-              type="button"
-              onClick={() => switchDate(today)}
-              aria-pressed={isSelectedToday}
-              className={
-                isSelectedToday
-                  ? "bubble gold climb-btn"
-                  : "panel flex min-h-[48px] items-center rounded-[var(--r-m)] px-4 text-sm font-extrabold"
-              }
+    <div className="space-y-5">
+      <PageHeader
+        meta={profile ? `${profile.time_zone}` : undefined}
+        title="Daily Planner"
+        subtitle={
+          selectedDate
+            ? `Planning for ${selectedDate} · Allocate exactly 100 points.`
+            : "Allocate exactly 100 points for your day."
+        }
+        action={
+          today && tomorrow ? (
+            <div
+              role="group"
+              aria-label="Choose planning day"
+              className="segmented"
             >
-              Today ({today})
-              {!todayFinalized ? " · Open" : " · Locked"}
-            </button>
-          ) : null}
-          {tomorrow ? (
-            <button
-              type="button"
-              onClick={() => switchDate(tomorrow)}
-              aria-pressed={selectedDate === tomorrow}
-              className={
-                selectedDate === tomorrow
-                  ? "bubble gold climb-btn"
-                  : "panel flex min-h-[48px] items-center rounded-[var(--r-m)] px-4 text-sm font-extrabold"
-              }
-            >
-              Tomorrow ({tomorrow})
-            </button>
-          ) : null}
-        </div>
-      </header>
+              <button
+                type="button"
+                className="segmented-item"
+                onClick={() => switchDate(today)}
+                aria-pressed={isSelectedToday}
+              >
+                Today{todayFinalized ? " · Locked" : ""}
+              </button>
+              <button
+                type="button"
+                className="segmented-item"
+                onClick={() => switchDate(tomorrow)}
+                aria-pressed={selectedDate === tomorrow}
+              >
+                Tomorrow
+              </button>
+            </div>
+          ) : null
+        }
+      />
 
-      {/* Live allocation meter */}
-      <section className="panel rounded-[var(--r-l)] p-5" aria-live="polite">
+      {/* Points allocation summary */}
+      <GameCard variant="featured">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="num text-[42px] sm:text-[52px]">
-            {allocated}
-            <span className="text-[24px] text-muted-foreground">/100</span>
-          </p>
-          <span
-            className={
-              remaining === 0
-                ? "pill bubble moss"
+          <div>
+            <p className="num text-[26px] text-espresso" aria-live="polite">
+              {allocated}{" "}
+              <span className="font-sans text-[15px] font-semibold text-muted-foreground">
+                / 100 points allocated
+              </span>
+            </p>
+            <p className="mt-0.5 text-sm font-medium text-muted-foreground">
+              {remaining > 0
+                ? `Allocate ${remaining} more ${remaining === 1 ? "point" : "points"} to finalize.`
                 : remaining < 0
-                  ? "pill bubble flame"
-                  : "pill bubble sky"
-            }
-          >
-            {remaining === 0
-              ? "Ready to finalize"
-              : remaining > 0
-                ? `${remaining} remaining`
-                : `${Math.abs(remaining)} over limit`}
-          </span>
+                  ? `Remove ${Math.abs(remaining)} points to reach exactly 100.`
+                  : "Your plan is ready to finalize."}
+            </p>
+          </div>
+          {plan ? (
+            <StatusBadge tone={plan.status === "finalized" ? "success" : "warning"}>
+              {plan.status === "finalized" ? "Finalized" : "Draft · private"}
+            </StatusBadge>
+          ) : (
+            <StatusBadge tone="neutral">Not saved</StatusBadge>
+          )}
         </div>
-        <div className="trail mt-3" aria-hidden="true">
-          <div
-            className="trail-fill trail-fill-gold"
-            style={{ width: `${Math.min(100, Math.max(0, allocated))}%` }}
-          />
-        </div>
-      </section>
+
+        <ProgressMeter
+          label="Points allocated"
+          value={allocated}
+          tone={remaining === 0 ? "green" : remaining < 0 ? "warning" : "gold"}
+          className="mt-3"
+        />
+      </GameCard>
 
       {error ? (
-        <p
-          role="alert"
-          className="rounded-[var(--r-m)] border-[3px] border-ink bg-[#ffdddd] px-4 py-3 text-sm font-bold text-[#6e0f0f]"
-        >
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       ) : null}
 
       {statusMessage ? (
-        <p
-          role="status"
-          aria-live="polite"
-          className="rounded-[var(--r-m)] border-[3px] border-ink bg-[#dcfce0] px-4 py-3 text-sm font-bold text-[#14531f]"
-        >
+        <p role="status" aria-live="polite" className="alert alert-success">
           {statusMessage}
         </p>
       ) : null}
 
       {isLocked ? (
-        <div className="panel flex flex-wrap items-center justify-between gap-3 rounded-[var(--r-l)] bg-[#dff4ff] p-5 text-[#0c3f6e]">
-          <div className="flex items-start gap-3">
-            <Lock className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+        <div className="alert alert-info flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <div>
-              <p className="font-extrabold">Plan locked (read-only)</p>
-              <p className="text-sm font-semibold">
+              <p className="font-bold">Plan locked (read-only)</p>
+              <p className="text-xs font-medium">
                 {plan?.scoring_started_at
                   ? "Scoring has started for this day, so tasks and marks cannot be edited."
-                  : "Today has already begun with a finalized plan, so tasks and marks cannot be changed."}
+                  : "Today has already begun with a finalized plan, so it cannot be changed."}
               </p>
             </div>
           </div>
           {isSelectedToday ? (
-            <Link href={`/score?date=${today}`} className="bubble grape climb-btn">
+            <Link href={`/score?date=${today}`} className="btn btn-primary btn-sm">
               Score today
             </Link>
           ) : null}
         </div>
       ) : null}
 
-      <section className="panel rounded-[var(--r-l)] p-5 sm:p-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[24px]">
-            Tasks for {selectedDate || "..."}
-          </h2>
-          {plan ? (
-            <span
-              className={
-                plan.status === "finalized"
-                  ? "pill bubble moss text-sm"
-                  : "pill bubble gold text-sm"
-              }
-            >
-              {plan.status === "finalized" ? "Finalized" : "Draft (private)"}
-            </span>
-          ) : (
-            <span className="pill bubble sky text-sm">Not saved yet</span>
-          )}
-        </div>
+      {/* Compact task editor */}
+      <GameCard>
+        <h2 className="section-title mb-3">Tasks</h2>
 
         {loading ? (
-          <p className="text-sm font-semibold text-muted-foreground">
+          <p className="text-sm font-medium text-muted-foreground">
             Loading plan...
           </p>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {tasks.map((task, idx) => (
               <div
                 key={task.key}
-                className="flex flex-col gap-3 rounded-[var(--r-m)] border-[3px] border-ink bg-background p-3 sm:flex-row sm:items-end"
+                className="flex flex-wrap items-center gap-2 rounded-[12px] border border-border-soft bg-[#fffdf8] p-2.5 sm:flex-nowrap"
               >
-                <div className="flex-1">
-                  <label
-                    htmlFor={`title-${task.key}`}
-                    className="mb-1 block text-xs font-extrabold"
-                  >
-                    Task {idx + 1}
+                <span
+                  aria-hidden="true"
+                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-parchment-deep text-xs font-bold text-espresso"
+                >
+                  {idx + 1}
+                </span>
+
+                <div className="min-w-[160px] flex-1">
+                  <label htmlFor={`title-${task.key}`} className="visually-hidden">
+                    Task {idx + 1} name
                   </label>
                   <input
                     id={`title-${task.key}`}
@@ -500,19 +486,18 @@ function PlannerInner() {
                     maxLength={200}
                     readOnly={isLocked}
                     value={task.title}
-                    onChange={(e) => updateTask(task.key, "title", e.target.value)}
-                    placeholder="e.g. Solve 3 graph problems"
-                    className="climb-input"
+                    onChange={(e) =>
+                      updateTask(task.key, "title", e.target.value)
+                    }
+                    placeholder="Task name (e.g. Deep work session)"
+                    className="climb-input min-block-size-[40px] py-1.5"
                   />
                 </div>
 
-                <div className="flex items-end gap-2">
-                  <div className="w-[112px]">
-                    <label
-                      htmlFor={`marks-${task.key}`}
-                      className="mb-1 block text-xs font-extrabold"
-                    >
-                      Marks
+                <div className="flex items-center gap-2">
+                  <div className="w-[84px]">
+                    <label htmlFor={`marks-${task.key}`} className="visually-hidden">
+                      Task {idx + 1} marks
                     </label>
                     <input
                       id={`marks-${task.key}`}
@@ -523,9 +508,11 @@ function PlannerInner() {
                       inputMode="numeric"
                       readOnly={isLocked}
                       value={task.marks}
-                      onChange={(e) => updateTask(task.key, "marks", e.target.value)}
-                      placeholder="25"
-                      className="climb-input"
+                      onChange={(e) =>
+                        updateTask(task.key, "marks", e.target.value)
+                      }
+                      placeholder="Pts"
+                      className="climb-input min-block-size-[40px] py-1.5 text-center"
                     />
                   </div>
 
@@ -534,9 +521,9 @@ function PlannerInner() {
                       type="button"
                       onClick={() => removeTask(task.key)}
                       aria-label={`Remove task ${idx + 1}`}
-                      className="bubble flame flex min-h-[48px] min-w-[48px] items-center justify-center rounded-[var(--r-s)] text-white"
+                      className="btn btn-destructive-ghost btn-icon"
                     >
-                      <Trash2 className="size-5" aria-hidden="true" />
+                      <Trash2 className="size-4" aria-hidden="true" />
                     </button>
                   ) : null}
                 </div>
@@ -544,22 +531,22 @@ function PlannerInner() {
             ))}
 
             {!isLocked ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3">
                 <button
                   type="button"
                   onClick={addTask}
-                  className="bubble sky climb-btn gap-2"
+                  className="btn btn-secondary btn-sm"
                 >
-                  <Plus className="size-5" aria-hidden="true" />
+                  <Plus className="size-4" aria-hidden="true" />
                   Add task
                 </button>
 
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     disabled={saving || finalizing}
                     onClick={() => persistPlan(false)}
-                    className="bubble gold climb-btn"
+                    className="btn btn-secondary"
                   >
                     {saving ? "Saving..." : "Save draft"}
                   </button>
@@ -567,7 +554,7 @@ function PlannerInner() {
                     type="button"
                     disabled={!canFinalize || saving || finalizing}
                     onClick={openFinalizeConfirm}
-                    className="bubble grape climb-btn"
+                    className="btn btn-primary"
                   >
                     {finalizing ? "Finalizing..." : finalizeLabel}
                   </button>
@@ -576,7 +563,7 @@ function PlannerInner() {
             ) : null}
           </div>
         )}
-      </section>
+      </GameCard>
 
       <dialog
         ref={confirmDialogRef}
@@ -584,14 +571,13 @@ function PlannerInner() {
         className="climb-dialog"
       >
         <div className="space-y-4">
-          <h2 id="finalize-dialog-title" className="text-[24px]">
+          <h2 id="finalize-dialog-title" className="text-[22px] text-espresso">
             Finalize plan for {selectedDate}?
           </h2>
-          <ul className="list-disc space-y-2 ps-5 text-sm font-semibold">
+          <ul className="list-disc space-y-1.5 ps-5 text-sm font-medium text-text-body">
             <li>
-              <strong>Group visibility:</strong> members of your groups will see
-              all finalized tasks and their mark allocations. (Drafts stay
-              private.)
+              <strong>Group visibility:</strong> group members will see these
+              tasks and mark allocations. Drafts stay private until finalized.
             </li>
             <li>
               <strong>Lock rule:</strong>{" "}
@@ -600,11 +586,11 @@ function PlannerInner() {
                 : "you can still edit tomorrow's plan until midnight in your time zone."}
             </li>
           </ul>
-          <div className="flex flex-wrap justify-end gap-3 pt-2">
+          <div className="flex flex-wrap justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => confirmDialogRef.current?.close()}
-              className="bubble sky climb-btn"
+              className="btn btn-tertiary"
             >
               Cancel
             </button>
@@ -612,7 +598,7 @@ function PlannerInner() {
               type="button"
               disabled={finalizing}
               onClick={() => persistPlan(true)}
-              className="bubble moss climb-btn"
+              className="btn btn-primary"
             >
               {finalizing ? "Finalizing..." : "Confirm finalize"}
             </button>
@@ -627,9 +613,11 @@ export default function PlannerPage() {
   return (
     <Suspense
       fallback={
-        <p className="panel rounded-[var(--r-l)] p-6 text-sm font-semibold">
-          Loading planner...
-        </p>
+        <GameCard>
+          <p className="text-sm font-medium text-muted-foreground">
+            Loading planner...
+          </p>
+        </GameCard>
       }
     >
       <PlannerInner />

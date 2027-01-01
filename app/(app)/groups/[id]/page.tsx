@@ -11,6 +11,12 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import {
+  EmptyState,
+  GameCard,
+  PageHeader,
+  StatusBadge,
+} from "@/components/game-ui";
 import { createClient } from "@/lib/supabase/client";
 import type { GroupDayResult } from "@/lib/types";
 
@@ -106,7 +112,6 @@ function GroupDetailInner() {
     };
   }, [groupId, router]);
 
-  // Subscribe to group_pings for this group and active date.
   useEffect(() => {
     if (!groupId || !selectedDate) return;
     const supabase = createClient();
@@ -208,110 +213,90 @@ function GroupDetailInner() {
   );
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <Link
-            href="/groups"
-            className="inline-block rounded-full border-2 border-ink bg-parchment-light/95 px-3 py-0.5 text-sm font-bold text-[#26160a] no-underline"
-          >
-            ← All groups
-          </Link>
-          <h1 className="carved mt-2 text-[38px] sm:text-[46px]">
-            {groupDay?.group_name ?? "Group"}
-          </h1>
-          <p className="mt-1 inline-block rounded-full border-2 border-ink bg-parchment-light/95 px-3 py-0.5 text-sm font-bold text-[#6e3f1c]">
-            {groupDay
-              ? `Time zone: ${groupDay.group_time_zone} · ${groupDay.members.length} members`
-              : "Loading group..."}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => leaveDialogRef.current?.showModal()}
-          className="bubble flame climb-btn"
+    <div className="space-y-5">
+      <div>
+        <Link
+          href="/groups"
+          className="text-xs font-bold text-[#fff8e2] hover:underline"
         >
-          Leave group
-        </button>
-      </header>
+          ← All groups
+        </Link>
+        <div className="mt-1">
+          <PageHeader
+            title={groupDay?.group_name ?? "Group"}
+            subtitle={
+              groupDay
+                ? `${groupDay.group_time_zone} · ${groupDay.members.length} members`
+                : "Loading group..."
+            }
+            action={
+              <div className="flex flex-wrap items-center gap-2">
+                <label htmlFor="group-date" className="visually-hidden">
+                  Leaderboard date
+                </label>
+                <input
+                  id="group-date"
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => handleDateChange(e.target.value)}
+                  className="climb-input min-block-size-[40px] w-auto py-1.5 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => leaveDialogRef.current?.showModal()}
+                  className="btn btn-destructive-ghost btn-sm"
+                >
+                  Leave
+                </button>
+              </div>
+            }
+          />
+        </div>
+      </div>
 
       {error ? (
-        <p
-          role="alert"
-          className="rounded-[var(--r-m)] border-[3px] border-ink bg-[#ffdddd] px-4 py-3 text-sm font-bold text-[#6e0f0f]"
-        >
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       ) : null}
 
       {statusMessage ? (
-        <p
-          role="status"
-          aria-live="polite"
-          className="rounded-[var(--r-m)] border-[3px] border-ink bg-[#dcfce0] px-4 py-3 text-sm font-bold text-[#14531f]"
-        >
+        <p role="status" aria-live="polite" className="alert alert-success">
           {statusMessage}
         </p>
       ) : null}
 
-      {/* Date picker */}
-      <section className="panel flex flex-wrap items-end justify-between gap-4 rounded-[var(--r-l)] p-5">
-        <div>
-          <label
-            htmlFor="group-date"
-            className="mb-1 block text-sm font-extrabold"
-          >
-            Leaderboard date
-          </label>
-          <input
-            id="group-date"
-            type="date"
-            value={selectedDate}
-            onChange={(e) => handleDateChange(e.target.value)}
-            className="climb-input w-auto"
-          />
-        </div>
-
-        {groupDay?.final ? (
-          <span className="pill bubble moss text-sm">Final</span>
-        ) : groupDay ? (
-          <span className="pill bubble sky text-sm">In progress</span>
-        ) : null}
-      </section>
-
       {loading ? (
-        <p className="panel rounded-[var(--r-l)] p-6 text-sm font-semibold">
-          Loading standings and tasks...
-        </p>
+        <GameCard>
+          <p className="text-sm font-medium text-muted-foreground">
+            Loading standings and tasks...
+          </p>
+        </GameCard>
       ) : groupDay ? (
         <>
-          {/* Daily Leaderboard — renders strictly what group_day returns */}
-          <section className="panel rounded-[var(--r-l)] p-5 sm:p-6">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[24px]">Leaderboard · {groupDay.date}</h2>
-              {groupDay.final ? (
-                <span className="pill bubble moss text-xs">Final</span>
-              ) : null}
+          {/* Daily Leaderboard — rendered strictly from group_day */}
+          <GameCard variant="featured">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="section-title">Leaderboard · {groupDay.date}</h2>
+              <StatusBadge tone={groupDay.final ? "success" : "info"}>
+                {groupDay.final ? "Final" : "In progress"}
+              </StatusBadge>
             </div>
 
             {!groupDay.unlocked ? (
-              <div className="rounded-[var(--r-m)] border-[3px] border-ink bg-background p-6 text-center">
-                <div className="inline-flex items-center gap-2">
-                  <Lock className="size-5 shrink-0" aria-hidden="true" />
-                  <h3 className="text-[22px]">Leaderboard locked</h3>
-                </div>
-                <p className="mt-2 text-sm font-semibold">
-                  Leaderboard locked. Submit today&apos;s marks to see where you
-                  stand.
-                </p>
-                <Link
-                  href={`/score?date=${groupDay.date}`}
-                  className="bubble grape climb-btn mt-4"
-                >
-                  Submit marks for {groupDay.date}
-                </Link>
-              </div>
+              <EmptyState
+                icon={<Lock className="size-6" />}
+                title="Leaderboard locked"
+                description="Leaderboard locked. Submit today's marks to see where you stand."
+                action={
+                  <Link
+                    href={`/score?date=${groupDay.date}`}
+                    className="btn btn-primary"
+                  >
+                    Submit marks
+                  </Link>
+                }
+              />
             ) : (
               <div className="space-y-2">
                 {groupDay.leaderboard.map((entry) => (
@@ -319,39 +304,37 @@ function GroupDetailInner() {
                     key={entry.user_id}
                     className={
                       entry.is_me
-                        ? "rank-me flex items-center justify-between rounded-[var(--r-s)] px-4 py-3 font-extrabold"
-                        : "flex items-center justify-between rounded-[var(--r-s)] border-2 border-ink bg-background px-4 py-3 font-extrabold"
+                        ? "rank-me flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-sm font-bold"
+                        : "flex items-center justify-between rounded-[12px] border border-border-soft bg-[#fffdf8] px-3.5 py-2.5 text-sm font-semibold text-espresso"
                     }
                   >
                     <span>
                       {entry.rank}. {entry.display_name}
                       {entry.is_me ? " (You)" : ""}
                     </span>
-                    <span>{entry.score}</span>
+                    <span className="num text-[18px]">{entry.score}</span>
                   </div>
                 ))}
 
                 {unsubmittedMembers.length > 0 ? (
-                  <div className="pt-3">
-                    <h3 className="mb-2 text-sm font-extrabold uppercase text-muted-foreground">
+                  <div className="pt-2">
+                    <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">
                       Not yet ranked
-                    </h3>
-                    <ul className="space-y-2">
+                    </p>
+                    <ul className="divide-y divide-border/15">
                       {unsubmittedMembers.map((m) => (
                         <li
                           key={m.user_id}
-                          className="flex items-center justify-between rounded-[var(--r-s)] border-2 border-dashed border-ink px-4 py-2 text-sm font-semibold"
+                          className="flex items-center justify-between py-2 text-sm"
                         >
-                          <span>{m.display_name}</span>
-                          <span
-                            className={
-                              m.status === "missed"
-                                ? "pill bubble flame text-xs"
-                                : "pill bubble gold text-xs"
-                            }
+                          <span className="font-medium text-espresso">
+                            {m.display_name}
+                          </span>
+                          <StatusBadge
+                            tone={m.status === "missed" ? "danger" : "warning"}
                           >
                             {m.status === "missed" ? "Missed" : "Pending"}
-                          </span>
+                          </StatusBadge>
                         </li>
                       ))}
                     </ul>
@@ -359,32 +342,33 @@ function GroupDetailInner() {
                 ) : null}
               </div>
             )}
-          </section>
+          </GameCard>
 
           {/* Members & finalized daily tasks */}
-          <section className="panel rounded-[var(--r-l)] p-5 sm:p-6">
-            <h2 className="mb-4 text-[24px]">Members &amp; finalized tasks</h2>
-
+          <GameCard>
+            <h2 className="section-title mb-3">Members &amp; tasks</h2>
             <div className="space-y-4">
               {groupDay.members.map((member) => (
                 <article
                   key={member.user_id}
-                  className="rounded-[var(--r-m)] border-[3px] border-ink bg-background p-4"
+                  className="border-b border-border/20 pb-3.5 last:border-b-0 last:pb-0"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h3 className="text-[20px]">{member.display_name}</h3>
-                      <p className="text-xs font-semibold text-muted-foreground">
+                      <h3 className="font-sans text-sm font-bold text-espresso">
+                        {member.display_name}
+                      </h3>
+                      <p className="text-xs font-medium text-muted-foreground">
                         {member.role} · {member.time_zone}
                       </p>
                     </div>
-                    <span
-                      className={
+                    <StatusBadge
+                      tone={
                         member.status === "submitted"
-                          ? "pill bubble moss text-xs"
+                          ? "success"
                           : member.status === "missed"
-                            ? "pill bubble flame text-xs"
-                            : "pill bubble gold text-xs"
+                            ? "danger"
+                            : "warning"
                       }
                     >
                       {member.status === "submitted"
@@ -392,25 +376,25 @@ function GroupDetailInner() {
                         : member.status === "missed"
                           ? "Missed"
                           : "Pending"}
-                    </span>
+                    </StatusBadge>
                   </div>
 
                   {!member.plan_finalized || member.tasks.length === 0 ? (
-                    <p className="mt-3 text-sm font-semibold text-muted-foreground">
+                    <p className="mt-2 text-xs font-medium text-muted-foreground">
                       No finalized plan for {groupDay.date}.
                     </p>
                   ) : (
-                    <ul className="mt-3 space-y-2">
+                    <ul className="mt-2 space-y-1">
                       {member.tasks.map((task) => (
                         <li
                           key={task.id}
-                          className="flex items-center justify-between gap-2 rounded-[var(--r-s)] border-2 border-ink bg-card px-3 py-2 text-sm font-semibold"
+                          className="flex items-center justify-between gap-2 text-sm"
                         >
-                          <span>{task.title}</span>
-                          <span className="font-extrabold">
+                          <span className="text-text-body">{task.title}</span>
+                          <span className="num text-xs text-muted-foreground">
                             {task.earned_marks !== null
                               ? `${task.earned_marks}/${task.assigned_marks}`
-                              : `${task.assigned_marks} marks`}
+                              : `${task.assigned_marks} pts`}
                           </span>
                         </li>
                       ))}
@@ -419,19 +403,19 @@ function GroupDetailInner() {
                 </article>
               ))}
             </div>
-          </section>
+          </GameCard>
 
-          {/* Invite by email */}
-          <section className="panel rounded-[var(--r-l)] p-5 sm:p-6">
-            <h2 className="text-[24px]">Invite a friend</h2>
+          {/* Invite */}
+          <GameCard>
+            <h2 className="section-title">Invite a friend</h2>
             <form
               onSubmit={handleInvite}
-              className="mt-3 flex flex-wrap items-end gap-3"
+              className="mt-3 flex flex-wrap items-end gap-2.5"
             >
-              <div className="min-w-[220px] flex-1">
+              <div className="min-w-[210px] flex-1">
                 <label
                   htmlFor="invite-email"
-                  className="mb-1 block text-sm font-extrabold"
+                  className="mb-1 block text-xs font-bold text-espresso"
                 >
                   Friend&apos;s email
                 </label>
@@ -448,12 +432,12 @@ function GroupDetailInner() {
               <button
                 type="submit"
                 disabled={inviting}
-                className="bubble grape climb-btn"
+                className="btn btn-secondary"
               >
                 {inviting ? "Inviting..." : "Send invite"}
               </button>
             </form>
-          </section>
+          </GameCard>
         </>
       ) : null}
 
@@ -463,18 +447,18 @@ function GroupDetailInner() {
         className="climb-dialog"
       >
         <div className="space-y-4">
-          <h2 id="leave-dialog-title" className="text-[24px]">
+          <h2 id="leave-dialog-title" className="text-[22px] text-espresso">
             Leave {groupDay?.group_name ?? "this group"}?
           </h2>
-          <p className="text-sm font-semibold text-muted-foreground">
+          <p className="text-sm font-medium text-muted-foreground">
             You will no longer see members&apos; finalized tasks or this
-            group&apos;s daily leaderboard unless invited again.
+            group&apos;s leaderboard unless invited again.
           </p>
-          <div className="flex flex-wrap justify-end gap-3 pt-2">
+          <div className="flex flex-wrap justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => leaveDialogRef.current?.close()}
-              className="bubble sky climb-btn"
+              className="btn btn-tertiary"
             >
               Cancel
             </button>
@@ -482,9 +466,9 @@ function GroupDetailInner() {
               type="button"
               disabled={leaving}
               onClick={handleLeaveGroup}
-              className="bubble flame climb-btn"
+              className="btn btn-destructive"
             >
-              {leaving ? "Leaving..." : "Confirm leave"}
+              {leaving ? "Leaving..." : "Leave group"}
             </button>
           </div>
         </div>
@@ -497,13 +481,14 @@ export default function GroupDetailPage() {
   return (
     <Suspense
       fallback={
-        <p className="panel rounded-[var(--r-l)] p-6 text-sm font-semibold">
-          Loading group...
-        </p>
+        <GameCard>
+          <p className="text-sm font-medium text-muted-foreground">
+            Loading group...
+          </p>
+        </GameCard>
       }
     >
       <GroupDetailInner />
     </Suspense>
   );
 }
-

@@ -2,8 +2,24 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, Coins, Flame, Mountain } from "lucide-react";
+import {
+  Bell,
+  ChevronRight,
+  Coins,
+  Compass,
+  Flame,
+  Mountain,
+  Trophy,
+} from "lucide-react";
 import { useEffect, useState } from "react";
+import {
+  EmptyState,
+  GameCard,
+  PageHeader,
+  ProgressMeter,
+  StatChip,
+  StatusBadge,
+} from "@/components/game-ui";
 import { createClient } from "@/lib/supabase/client";
 import { formatLocalDate } from "@/lib/timezones";
 import type {
@@ -31,7 +47,6 @@ export default function DashboardPage() {
   const [streak, setStreak] = useState<StreakRow | null>(null);
   const [today, setToday] = useState("");
   const [tomorrow, setTomorrow] = useState("");
-  const [hasAnyPlan, setHasAnyPlan] = useState(true);
   const [todayPlan, setTodayPlan] = useState<DailyPlanRow | null>(null);
   const [todayTasks, setTodayTasks] = useState<TaskRow[]>([]);
   const [sevenDays, setSevenDays] = useState<SevenDayPoint[]>([]);
@@ -51,10 +66,9 @@ export default function DashboardPage() {
         }
         const uid = userData.user.id;
 
-        // Sync overdue days, streaks, and reminders before loading metrics.
         await supabase.rpc("sync_me");
 
-        const [profRes, streakRes, countRes] = await Promise.all([
+        const [profRes, streakRes] = await Promise.all([
           supabase
             .from("profiles")
             .select("id, display_name, time_zone, coin_balance")
@@ -67,10 +81,6 @@ export default function DashboardPage() {
             )
             .eq("user_id", uid)
             .maybeSingle<StreakRow>(),
-          supabase
-            .from("daily_plans")
-            .select("id", { count: "exact", head: true })
-            .eq("user_id", uid),
         ]);
 
         if (profRes.error) {
@@ -108,7 +118,7 @@ export default function DashboardPage() {
             .eq("user_id", uid)
             .is("resolved_at", null)
             .order("created_at", { ascending: false })
-            .limit(5),
+            .limit(4),
         ]);
 
         if (!active) return;
@@ -145,7 +155,6 @@ export default function DashboardPage() {
         setStreak(streakRes.data ?? null);
         setToday(localToday);
         setTomorrow(localTomorrow);
-        setHasAnyPlan((countRes.count ?? 0) > 0);
         setTodayPlan(todayPlanRes.data ?? null);
         setTodayTasks(loadedTasks);
         setSevenDays(points);
@@ -167,198 +176,334 @@ export default function DashboardPage() {
     };
   }, [router]);
 
-  const statusBadge = !todayPlan
-    ? { label: "No plan yet", cls: "pill bubble sky text-sm" }
-    : todayPlan.status === "draft"
-      ? { label: "Draft plan (private)", cls: "pill bubble gold text-sm" }
-      : todayPlan.score_status === "submitted"
-        ? { label: "Submitted", cls: "pill bubble moss text-sm" }
+  const anyScoredDay = sevenDays.some((d) => d.score !== null);
+  const scoredTasksCount = todayTasks.filter(
+    (t) => t.earned_marks !== null
+  ).length;
+  const isTodaySubmitted = todayPlan?.score_status === "submitted";
+  const isTodayFinalized = todayPlan?.status === "finalized";
+  const isTodayDraft = todayPlan?.status === "draft";
+
+  const statusMeta = !todayPlan
+    ? { label: "No plan", tone: "neutral" as const }
+    : isTodayDraft
+      ? { label: "Draft", tone: "warning" as const }
+      : isTodaySubmitted
+        ? { label: "Completed", tone: "success" as const }
         : todayPlan.score_status === "draft"
-          ? { label: "Score draft", cls: "pill bubble gold text-sm" }
+          ? { label: "Scoring draft", tone: "warning" as const }
           : todayPlan.score_status === "missed"
-            ? { label: "Missed", cls: "pill bubble flame text-sm" }
-            : { label: "Pending score", cls: "pill bubble sky text-sm" };
+            ? { label: "Missed", tone: "danger" as const }
+            : { label: "In progress", tone: "info" as const };
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="carved text-[38px] sm:text-[46px]">
-            {profile ? `Hi, ${profile.display_name}` : "Dashboard"}
-          </h1>
-          <p className="mt-1 inline-block rounded-full border-2 border-ink bg-parchment-light/95 px-3 py-0.5 text-sm font-bold text-[#6e3f1c]">
-            {today ? `Today: ${today} (${profile?.time_zone})` : "Loading today..."}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href={today ? `/score?date=${today}` : "/score"}
-            className="bubble moss climb-btn"
-          >
-            Score today
-          </Link>
-          <Link
-            href={tomorrow ? `/planner?date=${tomorrow}` : "/planner"}
-            className="bubble gold climb-btn"
-          >
-            Plan tomorrow
-          </Link>
-        </div>
-      </header>
+    <div className="space-y-5">
+      <PageHeader
+        meta={today ? `${today} · ${profile?.time_zone ?? ""}` : undefined}
+        title={profile ? `Hi, ${profile.display_name}` : "Home"}
+        subtitle={
+          isTodaySubmitted
+            ? "Great work today. Keep the climb going tomorrow."
+            : isTodayFinalized
+              ? "Complete your tasks, then record your score."
+              : "Plan 100 points and build your daily streak."
+        }
+      />
 
       {error ? (
-        <p
-          role="alert"
-          className="rounded-[var(--r-m)] border-[3px] border-ink bg-[#ffdddd] px-4 py-3 text-sm font-bold text-[#6e0f0f] shadow-[0_4px_0_#26160a]"
-        >
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       ) : null}
 
       {loading ? (
-        <p className="panel rounded-[var(--r-l)] p-6 text-sm font-semibold">
-          Loading village dashboard...
-        </p>
+        <GameCard>
+          <p className="text-sm font-medium text-muted-foreground">
+            Loading your day...
+          </p>
+        </GameCard>
       ) : (
         <>
-          {/* Getting started card for brand-new users */}
-          {!hasAnyPlan ? (
-            <section className="coc-wood-frame p-3 sm:p-4">
-              <div className="panel rounded-[var(--r-m)] p-6">
-                <div className="coc-ribbon">
-                  <h2 className="text-[24px]">Welcome to CLIMB!</h2>
+          {/* Compact non-interactive HUD stat row */}
+          <div className="flex flex-wrap gap-2.5" aria-label="Your stats">
+            <StatChip
+              tone="gold"
+              icon={<Coins className="size-4" />}
+              label="Coins"
+              value={profile?.coin_balance ?? 0}
+            />
+            <StatChip
+              tone="green"
+              icon={<Flame className="size-4" />}
+              label="Streak"
+              value={`${streak?.current_streak ?? 0}d`}
+            />
+            <StatChip
+              tone="blue"
+              icon={<Trophy className="size-4" />}
+              label="Best"
+              value={`${streak?.longest_streak ?? 0}d`}
+            />
+          </div>
+
+          {/* Single contextual primary focus card */}
+          <GameCard variant="featured">
+            {!todayPlan ? (
+              <EmptyState
+                icon={<Compass className="size-6" />}
+                title="Ready to climb?"
+                description="Create your first 100-point plan for today to start earning coins and building your streak."
+                action={
+                  <div className="flex flex-wrap justify-center gap-2.5">
+                    <Link
+                      href={`/planner?date=${today}`}
+                      className="btn btn-primary"
+                    >
+                      Create today&apos;s plan
+                    </Link>
+                    <Link
+                      href={`/planner?date=${tomorrow}`}
+                      className="btn btn-secondary"
+                    >
+                      Plan tomorrow
+                    </Link>
+                  </div>
+                }
+              />
+            ) : isTodayDraft ? (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="section-title">Today&apos;s draft</h2>
+                    <p className="mt-0.5 text-sm font-medium text-muted-foreground">
+                      Finish allocating your 100 points to lock in today&apos;s
+                      tasks.
+                    </p>
+                  </div>
+                  <StatusBadge tone={statusMeta.tone}>
+                    {statusMeta.label}
+                  </StatusBadge>
                 </div>
-                <p className="mt-3 max-w-[60ch] text-sm font-semibold text-[#6e3f1c]">
-                  Create your first 100-mark plan for today (or tomorrow). Streak
-                  tracking begins on the date of your first finalized plan.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-3">
+
+                <div>
+                  <div className="mb-1.5 flex items-baseline justify-between text-sm">
+                    <span className="font-bold text-espresso">
+                      {todayPlan.total_assigned} / 100 points allocated
+                    </span>
+                    <span className="text-xs font-semibold text-muted-foreground">
+                      {100 - todayPlan.total_assigned} left
+                    </span>
+                  </div>
+                  <ProgressMeter
+                    label="Points allocated"
+                    value={todayPlan.total_assigned}
+                    tone="gold"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
                   <Link
                     href={`/planner?date=${today}`}
-                    className="bubble gold climb-btn"
+                    className="btn btn-primary"
                   >
-                    Plan today
+                    Finish plan
                   </Link>
                   <Link
                     href={`/planner?date=${tomorrow}`}
-                    className="bubble moss climb-btn"
+                    className="btn btn-tertiary btn-sm"
                   >
                     Plan tomorrow
                   </Link>
                 </div>
               </div>
-            </section>
-          ) : null}
+            ) : isTodaySubmitted ? (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h2 className="section-title">Today complete</h2>
+                      <StatusBadge tone="success">Completed</StatusBadge>
+                    </div>
+                    <p className="mt-1 text-sm font-medium text-muted-foreground">
+                      Final score:{" "}
+                      <strong className="text-espresso">
+                        {todayPlan.total_earned ?? 0} / 100
+                      </strong>
+                      {(todayPlan.total_earned ?? 0) >= 21
+                        ? " · Streak safe!"
+                        : " · Below 21-point streak goal."}
+                    </p>
+                  </div>
+                  <span className="num text-[32px] text-espresso">
+                    {todayPlan.total_earned ?? 0}
+                    <span className="text-[16px] text-muted-foreground">
+                      /100
+                    </span>
+                  </span>
+                </div>
 
-          {/* Stats row */}
-          <section className="flex flex-wrap gap-3" aria-label="Rewards summary">
-            <div className="pill bubble gold inline-flex items-center gap-2">
-              <Coins className="size-5" aria-hidden="true" />
-              <span>{profile?.coin_balance ?? 0} coins</span>
-            </div>
-            <div className="pill bubble flame inline-flex items-center gap-2">
-              <Flame className="size-5" aria-hidden="true" />
-              <span>{streak?.current_streak ?? 0} day streak</span>
-            </div>
-            <div className="pill bubble sky inline-flex items-center gap-2">
-              <Mountain className="size-5" aria-hidden="true" />
-              <span>Best: {streak?.longest_streak ?? 0} days</span>
-            </div>
-          </section>
+                <ProgressMeter
+                  label="Today's score"
+                  value={todayPlan.total_earned ?? 0}
+                  threshold={21}
+                  tone={(todayPlan.total_earned ?? 0) >= 21 ? "green" : "warning"}
+                />
 
-          {/* Today's tasks */}
-          <section className="panel rounded-[var(--r-l)] p-5 sm:p-6">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[24px]">Today&apos;s tasks</h2>
-              <span className={statusBadge.cls}>{statusBadge.label}</span>
-            </div>
+                <ul className="divide-y divide-border/20">
+                  {todayTasks.map((task) => (
+                    <li
+                      key={task.id}
+                      className="flex items-center justify-between gap-3 py-2 text-sm"
+                    >
+                      <span className="font-semibold text-espresso">
+                        {task.title}
+                      </span>
+                      <span className="num text-sm text-muted-foreground">
+                        {task.earned_marks ?? 0}/{task.assigned_marks}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
 
-            {todayTasks.length === 0 ? (
-              <div className="rounded-[var(--r-m)] border-[3px] border-dashed border-ink p-5 text-center">
-                <p className="text-sm font-semibold text-muted-foreground">
-                  No tasks planned for today yet.
-                </p>
-                <Link
-                  href={`/planner?date=${today}`}
-                  className="bubble grape climb-btn mt-3"
-                >
-                  Open planner
-                </Link>
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <Link
+                    href={`/planner?date=${tomorrow}`}
+                    className="btn btn-primary"
+                  >
+                    Plan tomorrow
+                  </Link>
+                  <Link
+                    href={`/score?date=${today}`}
+                    className="btn btn-secondary btn-sm"
+                  >
+                    Edit scores
+                  </Link>
+                </div>
               </div>
             ) : (
-              <ul className="space-y-3">
-                {todayTasks.map((task) => (
-                  <li
-                    key={task.id}
-                    className="flex items-center justify-between gap-3 rounded-[var(--r-m)] border-[3px] border-ink bg-background px-4 py-3"
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h2 className="section-title">Today&apos;s tasks</h2>
+                      <StatusBadge tone={statusMeta.tone}>
+                        {statusMeta.label}
+                      </StatusBadge>
+                    </div>
+                    <p className="mt-0.5 text-sm font-medium text-muted-foreground">
+                      {scoredTasksCount} of {todayTasks.length} tasks scored ·{" "}
+                      {todayPlan.total_earned ?? 0} / 100 pts recorded
+                    </p>
+                  </div>
+                </div>
+
+                <ProgressMeter
+                  label="Today's scoring progress"
+                  value={todayPlan.total_earned ?? 0}
+                  threshold={21}
+                  tone={
+                    (todayPlan.total_earned ?? 0) >= 21 ? "green" : "gold"
+                  }
+                />
+
+                <ul className="divide-y divide-border/20">
+                  {todayTasks.map((task) => (
+                    <li
+                      key={task.id}
+                      className="flex items-center justify-between gap-3 py-2 text-sm"
+                    >
+                      <span className="font-semibold text-espresso">
+                        {task.title}
+                      </span>
+                      <span className="num shrink-0 text-sm text-muted-foreground">
+                        {task.earned_marks !== null
+                          ? `${task.earned_marks}/${task.assigned_marks}`
+                          : `${task.assigned_marks} pts`}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <Link
+                    href={`/score?date=${today}`}
+                    className="btn btn-primary"
                   >
-                    <span className="font-extrabold">{task.title}</span>
-                    <span className="pill bubble grape text-sm">
-                      {task.earned_marks !== null
-                        ? `${task.earned_marks}/${task.assigned_marks}`
-                        : task.assigned_marks}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+                    Score today&apos;s tasks
+                  </Link>
+                  <Link
+                    href={`/planner?date=${tomorrow}`}
+                    className="btn btn-secondary btn-sm"
+                  >
+                    Plan tomorrow
+                  </Link>
+                </div>
+              </div>
             )}
+          </GameCard>
 
-            {todayPlan?.status === "finalized" &&
-            todayPlan.total_earned !== null ? (
-              <p className="mt-4 text-sm font-extrabold">
-                Total: {todayPlan.total_earned}/100
-              </p>
-            ) : null}
-          </section>
-
-          {/* Seven-day score chart */}
-          <section className="panel rounded-[var(--r-l)] p-5 sm:p-6">
-            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-[24px]">Last 7 days</h2>
-              <span className="text-xs font-extrabold text-muted-foreground">
-                Dashed line = 21-mark streak threshold
+          {/* Compact Last 7 Days progress chart */}
+          <GameCard>
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="section-title">Last 7 days</h2>
+              <span className="text-xs font-semibold text-muted-foreground">
+                Dashed line: 21-pt streak goal
               </span>
             </div>
 
-            <div className="relative pt-2">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 border-t-[3px] border-dashed border-flame"
-                style={{ bottom: "calc(21% + 28px)" }}
-              />
-
-              <div className="grid grid-cols-7 gap-2">
-                {sevenDays.map((day) => {
-                  const pct = day.score !== null ? Math.min(100, day.score) : 0;
-                  const barColor =
-                    day.score === null
-                      ? "bg-muted"
-                      : day.score >= 21
-                        ? "bg-moss"
-                        : "bg-flame";
-                  return (
-                    <div
-                      key={day.date}
-                      className="flex flex-col items-center gap-1.5"
-                    >
-                      <span className="text-xs font-extrabold">
-                        {day.score !== null ? day.score : "—"}
-                      </span>
-                      <div className="flex h-[140px] w-full max-w-[44px] items-end overflow-hidden rounded-[var(--r-s)] border-[3px] border-ink bg-background">
-                        <div
-                          className={`w-full transition-all ${barColor}`}
-                          style={{ height: `${pct}%` }}
-                        />
-                      </div>
-                      <span className="text-[11px] font-extrabold text-muted-foreground">
-                        {day.label}
-                      </span>
-                    </div>
-                  );
-                })}
+            {!anyScoredDay ? (
+              <div className="flex items-center gap-3 py-2">
+                <Mountain
+                  className="size-8 shrink-0 text-muted-foreground/70"
+                  aria-hidden="true"
+                />
+                <p className="text-sm font-medium text-muted-foreground">
+                  No scores recorded yet. Submit your first day to start filling
+                  your climb chart.
+                </p>
               </div>
-            </div>
+            ) : (
+              <div className="relative pt-1">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-[#c98b1e]/70"
+                  style={{ bottom: "calc(21% + 22px)" }}
+                />
+
+                <div className="grid grid-cols-7 gap-1.5 sm:gap-2.5">
+                  {sevenDays.map((day) => {
+                    const pct = day.score !== null ? Math.min(100, day.score) : 0;
+                    const barColor =
+                      day.score === null
+                        ? "bg-transparent"
+                        : day.score >= 21
+                          ? "bg-gradient-to-b from-[#7be84b] to-[#3ca81d]"
+                          : "bg-gradient-to-b from-[#f07651] to-[#cf4127]";
+                    return (
+                      <div
+                        key={day.date}
+                        className="flex flex-col items-center gap-1"
+                      >
+                        <span className="num text-[12px] text-espresso">
+                          {day.score !== null ? day.score : "–"}
+                        </span>
+                        <div className="flex h-[96px] w-full max-w-[38px] items-end overflow-hidden rounded-[8px] border-[1.5px] border-border-soft bg-[#efe2c4]">
+                          {pct > 0 ? (
+                            <div
+                              className={`w-full transition-all duration-300 ${barColor}`}
+                              style={{ height: `${pct}%` }}
+                            />
+                          ) : null}
+                        </div>
+                        <span className="text-[11px] font-semibold text-muted-foreground">
+                          {day.label}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             <table className="visually-hidden">
               <caption>Seven-day daily scores</caption>
@@ -373,48 +518,61 @@ export default function DashboardPage() {
                 {sevenDays.map((day) => (
                   <tr key={day.date}>
                     <th scope="row">{day.date}</th>
-                    <td>{day.score !== null ? `${day.score}/100` : "No score"}</td>
+                    <td>
+                      {day.score !== null ? `${day.score}/100` : "No score"}
+                    </td>
                     <td>{day.status}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </section>
+          </GameCard>
 
-          {/* Pending reminders */}
-          <section className="panel rounded-[var(--r-l)] p-5 sm:p-6">
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-[24px]">
-                <Bell className="size-5" aria-hidden="true" />
-                Pending reminders
+          {/* Pending reminders (lightweight flat rows) */}
+          <GameCard>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h2 className="section-title flex items-center gap-2">
+                <Bell className="size-4 text-muted-foreground" aria-hidden="true" />
+                Reminders
               </h2>
-              <Link href="/notifications" className="text-sm font-extrabold underline">
+              <Link
+                href="/notifications"
+                className="text-xs font-bold text-[#6e4b28] hover:underline"
+              >
                 View all
               </Link>
             </div>
 
             {reminders.length === 0 ? (
-              <p className="text-sm font-semibold text-muted-foreground">
-                You&apos;re all caught up! No pending reminders.
+              <p className="text-sm font-medium text-muted-foreground">
+                You&apos;re all caught up.
               </p>
             ) : (
-              <ul className="space-y-2">
+              <ul className="divide-y divide-border/20">
                 {reminders.map((rem) => (
                   <li key={rem.id}>
                     <Link
                       href={rem.href}
-                      className="flex flex-col rounded-[var(--r-m)] border-[3px] border-ink bg-background p-3 no-underline hover:bg-muted"
+                      className="flex items-center justify-between gap-3 py-2.5 no-underline transition-colors hover:text-espresso"
                     >
-                      <span className="font-extrabold">{rem.title}</span>
-                      <span className="text-sm font-semibold text-muted-foreground">
-                        {rem.body}
-                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-espresso">
+                          {rem.title}
+                        </p>
+                        <p className="truncate text-xs font-medium text-muted-foreground">
+                          {rem.body}
+                        </p>
+                      </div>
+                      <ChevronRight
+                        className="size-4 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
                     </Link>
                   </li>
                 ))}
               </ul>
             )}
-          </section>
+          </GameCard>
         </>
       )}
     </div>

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { GameCard, PageHeader } from "@/components/game-ui";
 import { InstallAppButton } from "@/components/install-app-button";
 import { playGoldChime } from "@/lib/sound";
 import { createClient } from "@/lib/supabase/client";
@@ -62,7 +63,9 @@ export default function SettingsPage() {
         setTimeZone(profile.time_zone);
       } catch (err) {
         if (!active) return;
-        setError(err instanceof Error ? err.message : "Could not load settings.");
+        setError(
+          err instanceof Error ? err.message : "Could not load settings."
+        );
       } finally {
         if (active) setLoading(false);
       }
@@ -162,57 +165,57 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="carved text-[38px] sm:text-[46px]">Settings</h1>
-        <p className="mt-1 inline-block rounded-full border-2 border-ink bg-parchment-light/95 px-3 py-0.5 text-sm font-bold text-[#6e3f1c]">
-          Manage your profile, local day boundary, and account.
-        </p>
-      </header>
+    <div className="space-y-5">
+      <PageHeader
+        title="Settings"
+        subtitle="Manage your profile, local time zone, and account."
+      />
 
-      <section className="panel rounded-[var(--r-l)] p-6">
-        <h2 className="text-[24px]">Profile</h2>
+      <GameCard>
+        <h2 className="section-title">Profile</h2>
 
         {loading ? (
-          <p className="mt-4 text-sm font-semibold text-muted-foreground">
+          <p className="mt-3 text-sm font-medium text-muted-foreground">
             Loading your profile...
           </p>
         ) : (
-          <form onSubmit={handleSaveProfile} className="mt-4 max-w-[460px] space-y-4">
+          <form
+            onSubmit={handleSaveProfile}
+            className="mt-4 max-w-[440px] space-y-3.5"
+          >
             {error ? (
-              <p
-                role="alert"
-                className="rounded-[var(--r-s)] border-[3px] border-ink bg-[#ffdddd] px-3 py-2 text-sm font-bold text-[#6e0f0f]"
-              >
+              <p role="alert" className="alert alert-error">
                 {error}
               </p>
             ) : null}
 
             {statusMessage ? (
-              <p
-                role="status"
-                aria-live="polite"
-                className="rounded-[var(--r-s)] border-[3px] border-ink bg-[#dcfce0] px-3 py-2 text-sm font-bold text-[#14531f]"
-              >
+              <p role="status" aria-live="polite" className="alert alert-success">
                 {statusMessage}
               </p>
             ) : null}
 
             <div>
-              <label htmlFor="account-email" className="mb-1 block text-sm font-extrabold">
-                Email
+              <label
+                htmlFor="account-email"
+                className="mb-1 block text-xs font-bold text-espresso"
+              >
+                Google account
               </label>
               <input
                 id="account-email"
                 type="email"
                 value={email}
                 readOnly
-                className="climb-input opacity-75"
+                className="climb-input"
               />
             </div>
 
             <div>
-              <label htmlFor="display-name" className="mb-1 block text-sm font-extrabold">
+              <label
+                htmlFor="display-name"
+                className="mb-1 block text-xs font-bold text-espresso"
+              >
                 Display name
               </label>
               <input
@@ -228,15 +231,17 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <label htmlFor="time-zone" className="mb-1 block text-sm font-extrabold">
+              <label
+                htmlFor="time-zone"
+                className="mb-1 block text-xs font-bold text-espresso"
+              >
                 Time zone
               </label>
               <p
                 id="tz-help"
-                className="mb-1 text-xs font-semibold text-muted-foreground"
+                className="mb-1 text-xs font-medium text-muted-foreground"
               >
-                New days start at 12:00 AM and yesterday&apos;s scoring closes at
-                12:00 PM in this time zone.
+                Days start at midnight; yesterday&apos;s scoring closes at noon.
               </p>
               <select
                 id="time-zone"
@@ -256,54 +261,51 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="bubble grape climb-btn"
+              className="btn btn-primary"
             >
               {saving ? "Saving..." : "Save changes"}
             </button>
           </form>
         )}
-      </section>
+      </GameCard>
 
-      <section className="panel rounded-[var(--r-l)] p-6">
-        <h2 className="text-[24px]">Install app</h2>
-        <p className="mt-1 text-sm font-semibold text-muted-foreground">
-          Install CLIMB on your phone or desktop for quick full-screen access
-          from your home screen or dock.
+      <GameCard>
+        <h2 className="section-title">Install app</h2>
+        <p className="mt-1 text-sm font-medium text-muted-foreground">
+          Add CLIMB to your phone home screen or desktop dock.
         </p>
-        <div className="mt-4">
+        <div className="mt-3">
           <InstallAppButton showWhenUnavailable label="Install CLIMB" />
         </div>
-      </section>
+      </GameCard>
 
-      <section className="panel rounded-[var(--r-l)] p-6">
-        <h2 className="text-[24px]">Session</h2>
-        <p className="mt-1 text-sm font-semibold text-muted-foreground">
-          Sign out of CLIMB on this device.
-        </p>
-        <button
-          type="button"
-          onClick={handleLogout}
-          disabled={signingOut}
-          className="bubble gold climb-btn mt-4"
-        >
-          {signingOut ? "Logging out..." : "Log out"}
-        </button>
-      </section>
-
-      <section className="panel rounded-[var(--r-l)] border-ink p-6">
-        <h2 className="text-[24px]">Danger zone</h2>
-        <p className="mt-1 text-sm font-semibold text-muted-foreground">
-          Deleting your account permanently removes your plans, scores, coin
-          history, streaks, notifications, and group memberships.
-        </p>
-        <button
-          type="button"
-          onClick={openDeleteDialog}
-          className="bubble flame climb-btn mt-4"
-        >
-          Delete account
-        </button>
-      </section>
+      <GameCard>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="section-title">Account</h2>
+            <p className="mt-0.5 text-sm font-medium text-muted-foreground">
+              Sign out or permanently delete your account.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={signingOut}
+              className="btn btn-secondary btn-sm"
+            >
+              {signingOut ? "Logging out..." : "Log out"}
+            </button>
+            <button
+              type="button"
+              onClick={openDeleteDialog}
+              className="btn btn-destructive btn-sm"
+            >
+              Delete account
+            </button>
+          </div>
+        </div>
+      </GameCard>
 
       <dialog
         ref={deleteDialogRef}
@@ -311,25 +313,25 @@ export default function SettingsPage() {
         className="climb-dialog"
       >
         <form onSubmit={handleDeleteAccount} className="space-y-4">
-          <h2 id="delete-dialog-title" className="text-[24px]">
+          <h2 id="delete-dialog-title" className="text-[22px] text-espresso">
             Delete your account?
           </h2>
-          <p className="text-sm font-semibold text-muted-foreground">
-            This cannot be undone. Type <strong>DELETE</strong> below to confirm
-            permanent deletion of your CLIMB account.
+          <p className="text-sm font-medium text-muted-foreground">
+            This permanently deletes all plans, scores, coins, streaks, and
+            group memberships. Type <strong>DELETE</strong> to confirm.
           </p>
 
           {dialogError ? (
-            <p
-              role="alert"
-              className="rounded-[var(--r-s)] border-[3px] border-ink bg-[#ffdddd] px-3 py-2 text-sm font-bold text-[#6e0f0f]"
-            >
+            <p role="alert" className="alert alert-error">
               {dialogError}
             </p>
           ) : null}
 
           <div>
-            <label htmlFor="confirm-delete" className="mb-1 block text-sm font-extrabold">
+            <label
+              htmlFor="confirm-delete"
+              className="mb-1 block text-xs font-bold text-espresso"
+            >
               Type DELETE to confirm
             </label>
             <input
@@ -343,18 +345,18 @@ export default function SettingsPage() {
             />
           </div>
 
-          <div className="flex flex-wrap justify-end gap-3 pt-2">
+          <div className="flex flex-wrap justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={closeDeleteDialog}
-              className="bubble sky climb-btn"
+              className="btn btn-tertiary"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={deleteConfirmText !== "DELETE" || deleting}
-              className="bubble flame climb-btn"
+              className="btn btn-destructive"
             >
               {deleting ? "Deleting..." : "Confirm delete"}
             </button>
@@ -364,4 +366,3 @@ export default function SettingsPage() {
     </div>
   );
 }
-

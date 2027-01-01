@@ -11,36 +11,32 @@ type AuthCardProps = {
 
 export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
   return (
-    <main className="mx-auto flex w-full max-w-[500px] flex-1 flex-col justify-center px-4 py-10">
-      <div className="mb-4 flex items-center justify-between">
+    <main className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center px-4 py-10">
+      <div className="mb-5 flex items-center justify-between">
         <Link
           href="/"
-          className="carved inline-block text-[clamp(38px,10vw,54px)] leading-none tracking-wide no-underline"
+          className="carved inline-block text-[clamp(36px,10vw,48px)] leading-none tracking-wide no-underline"
         >
           CLIMB
         </Link>
         <SoundToggleButton compact />
       </div>
 
-      <section className="coc-wood-frame p-3 sm:p-4">
-        <div className="panel rounded-[var(--r-m)] p-6 sm:p-7">
-          <div className="coc-ribbon">
-            <h1 className="text-[24px] sm:text-[26px]">{title}</h1>
-          </div>
-          {subtitle ? (
-            <p className="mt-3 text-sm font-semibold text-[#6e3f1c]">
-              {subtitle}
-            </p>
-          ) : null}
+      <section className="panel panel-featured p-6 sm:p-7">
+        <h1 className="text-[26px] text-espresso">{title}</h1>
+        {subtitle ? (
+          <p className="mt-1.5 text-sm font-medium text-muted-foreground">
+            {subtitle}
+          </p>
+        ) : null}
 
-          <div className="mt-5">{children}</div>
-        </div>
+        <div className="mt-6">{children}</div>
       </section>
 
       {footer ? (
-        <div className="mt-5 rounded-[14px] border-[3px] border-ink bg-parchment-light px-4 py-2.5 text-center text-sm font-semibold shadow-[0_4px_0_#26160a]">
+        <p className="mt-4 text-center text-sm font-semibold text-[#fff8e2]">
           {footer}
-        </div>
+        </p>
       ) : null}
     </main>
   );

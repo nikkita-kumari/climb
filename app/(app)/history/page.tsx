@@ -1,7 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { GameCard, PageHeader, StatusBadge, type BadgeTone } from "@/components/game-ui";
 import { createClient } from "@/lib/supabase/client";
 import type {
   CoinTransactionRow,
@@ -34,8 +36,6 @@ export default function HistoryPage() {
     setError(null);
     try {
       const supabase = createClient();
-
-      // Fetch distinct dates from both daily_plans and daily_outcomes.
       const [plansRes, outcomesRes] = await Promise.all([
         supabase
           .from("daily_plans")
@@ -177,54 +177,53 @@ export default function HistoryPage() {
 
   const totalPages = Math.max(1, Math.ceil(totalDates / PAGE_SIZE));
 
-  function badgeFor(entry: HistoryEntry): { label: string; cls: string } {
+  function badgeFor(entry: HistoryEntry): { label: string; tone: BadgeTone } {
     if (entry.plan?.status === "draft") {
-      return { label: "Unsubmitted draft", cls: "pill bubble gold text-xs" };
+      return { label: "Draft", tone: "warning" };
     }
-    if (entry.outcome?.outcome === "missed" || entry.plan?.score_status === "missed") {
-      return { label: "Missed", cls: "pill bubble flame text-xs" };
+    if (
+      entry.outcome?.outcome === "missed" ||
+      entry.plan?.score_status === "missed"
+    ) {
+      return { label: "Missed", tone: "danger" };
     }
     if (entry.plan?.score_status === "submitted") {
-      return { label: "Submitted", cls: "pill bubble moss text-xs" };
+      return { label: "Submitted", tone: "success" };
     }
     if (entry.plan?.score_status === "draft") {
-      return { label: "Unsubmitted score draft", cls: "pill bubble gold text-xs" };
+      return { label: "Score draft", tone: "warning" };
     }
-    return { label: "Pending", cls: "pill bubble sky text-xs" };
+    return { label: "Pending", tone: "info" };
   }
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="carved text-[38px] sm:text-[46px]">History</h1>
-        <p className="mt-1 inline-block rounded-full border-2 border-ink bg-parchment-light/95 px-3 py-0.5 text-sm font-bold text-[#6e3f1c]">
-          Newest first — open any date to inspect tasks, marks, rewards,
-          corrections, and deductions.
-        </p>
-      </header>
+    <div className="space-y-5">
+      <PageHeader
+        title="History"
+        subtitle="Open any day to view tasks, scores, and coin adjustments."
+      />
 
       {error ? (
-        <p
-          role="alert"
-          className="rounded-[var(--r-m)] border-[3px] border-ink bg-[#ffdddd] px-4 py-3 text-sm font-bold text-[#6e0f0f]"
-        >
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       ) : null}
 
       {loading ? (
-        <p className="panel rounded-[var(--r-l)] p-6 text-sm font-semibold">
-          Loading history...
-        </p>
+        <GameCard>
+          <p className="text-sm font-medium text-muted-foreground">
+            Loading history...
+          </p>
+        </GameCard>
       ) : entries.length === 0 ? (
-        <section className="panel rounded-[var(--r-l)] p-6 text-center">
-          <p className="font-extrabold">No history yet</p>
-          <p className="mt-1 text-sm font-semibold text-muted-foreground">
+        <GameCard>
+          <p className="text-sm font-bold text-espresso">No history yet</p>
+          <p className="mt-1 text-sm font-medium text-muted-foreground">
             Your plans, scores, and coin transactions will show up here.
           </p>
-        </section>
+        </GameCard>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-2.5">
           {entries.map((entry) => {
             const badge = badgeFor(entry);
             const totalText =
@@ -239,32 +238,46 @@ export default function HistoryPage() {
             return (
               <details
                 key={entry.date}
-                className="panel rounded-[var(--r-l)] p-4 sm:p-5"
+                className="panel group p-4"
               >
-                <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="num text-[24px]">{entry.date}</span>
-                    <span className={badge.cls}>{badge.label}</span>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="num text-[19px] text-espresso">
+                      {entry.date}
+                    </span>
+                    <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
                   </div>
-                  <span className="num text-[26px]">{totalText}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="num text-[20px] text-espresso">
+                      {totalText}
+                    </span>
+                    <ChevronDown
+                      className="size-4 text-muted-foreground transition-transform group-open:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </div>
                 </summary>
 
-                <div className="mt-4 space-y-4 border-t-[3px] border-ink pt-4">
+                <div className="mt-3.5 space-y-3 border-t border-border/25 pt-3.5">
                   <div>
-                    <h2 className="text-[18px]">Tasks</h2>
+                    <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                      Tasks
+                    </p>
                     {entry.tasks.length === 0 ? (
-                      <p className="mt-1 text-sm font-semibold text-muted-foreground">
-                        No finalized tasks recorded for this date.
+                      <p className="text-sm text-muted-foreground">
+                        No finalized tasks recorded.
                       </p>
                     ) : (
-                      <ul className="mt-2 space-y-2">
+                      <ul className="divide-y divide-border/15">
                         {entry.tasks.map((t) => (
                           <li
                             key={t.id}
-                            className="flex items-center justify-between gap-2 rounded-[var(--r-s)] border-2 border-ink bg-background px-3 py-2 text-sm font-semibold"
+                            className="flex items-center justify-between gap-2 py-1.5 text-sm"
                           >
-                            <span>{t.title}</span>
-                            <span className="font-extrabold">
+                            <span className="font-medium text-espresso">
+                              {t.title}
+                            </span>
+                            <span className="num text-sm text-muted-foreground">
                               {t.earned_marks !== null ? t.earned_marks : "—"}/
                               {t.assigned_marks}
                             </span>
@@ -275,30 +288,34 @@ export default function HistoryPage() {
                   </div>
 
                   <div>
-                    <h2 className="text-[18px]">Coins &amp; adjustments</h2>
+                    <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                      Coins &amp; adjustments
+                    </p>
                     {entry.transactions.length === 0 ? (
-                      <p className="mt-1 text-sm font-semibold text-muted-foreground">
-                        No coin transactions for this date.
+                      <p className="text-sm text-muted-foreground">
+                        No coin transactions.
                       </p>
                     ) : (
-                      <ul className="mt-2 space-y-2">
+                      <ul className="divide-y divide-border/15">
                         {entry.transactions.map((tx) => (
                           <li
                             key={tx.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--r-s)] border-2 border-ink bg-background px-3 py-2 text-sm font-semibold"
+                            className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm"
                           >
-                            <span>
-                              <strong className="uppercase">{tx.tx_type}</strong>
+                            <span className="text-text-body">
+                              <strong className="capitalize">
+                                {tx.tx_type}
+                              </strong>
                               {tx.note ? ` · ${tx.note}` : ""}
                             </span>
                             <span
                               className={
                                 tx.amount < 0
-                                  ? "font-extrabold text-flame"
-                                  : "font-extrabold"
+                                  ? "num text-sm text-[#a62727]"
+                                  : "num text-sm text-[#1c5c12]"
                               }
                             >
-                              {tx.amount > 0 ? `+${tx.amount}` : tx.amount} coins
+                              {tx.amount > 0 ? `+${tx.amount}` : tx.amount}
                             </span>
                           </li>
                         ))}
@@ -319,18 +336,18 @@ export default function HistoryPage() {
                 type="button"
                 disabled={page === 0}
                 onClick={() => changePage(page - 1)}
-                className="bubble sky climb-btn"
+                className="btn btn-secondary btn-sm"
               >
                 Newer
               </button>
-              <span className="text-sm font-extrabold">
+              <span className="text-xs font-bold text-[#fff8e2]">
                 Page {page + 1} of {totalPages}
               </span>
               <button
                 type="button"
                 disabled={page + 1 >= totalPages}
                 onClick={() => changePage(page + 1)}
-                className="bubble sky climb-btn"
+                className="btn btn-secondary btn-sm"
               >
                 Older
               </button>

@@ -2,8 +2,15 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Lock } from "lucide-react";
+import { ClipboardList, Lock } from "lucide-react";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  EmptyState,
+  GameCard,
+  PageHeader,
+  ProgressMeter,
+  StatusBadge,
+} from "@/components/game-ui";
 import { playGoldChime } from "@/lib/sound";
 import { createClient } from "@/lib/supabase/client";
 import { formatLocalDate } from "@/lib/timezones";
@@ -15,11 +22,9 @@ import type {
 } from "@/lib/types";
 
 function getScoreDeadlineMs(planDate: string, timeZone: string): number {
-  // Compute noon (12:00) on planDate + 1 in the user's IANA time zone.
   const [y, m, d] = planDate.split("-").map(Number);
   const nextUtc = new Date(Date.UTC(y, m - 1, d + 1, 12, 0, 0));
 
-  // Find offset of timeZone at nextUtc using formatToParts.
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,
     hour12: false,
@@ -161,7 +166,9 @@ function ScoreInner() {
         await loadDay(prof.id, dateToLoad);
       } catch (err) {
         if (active) {
-          setError(err instanceof Error ? err.message : "Could not load scores.");
+          setError(
+            err instanceof Error ? err.message : "Could not load scores."
+          );
         }
       } finally {
         if (active) setLoading(false);
@@ -272,7 +279,7 @@ function ScoreInner() {
 
       await loadDay(profile.id, selectedDate);
       setStatusMessage(
-        "Scoring draft saved. Submit all tasks to earn coins and unlock the leaderboard."
+        "Draft saved. Submit all tasks to earn coins and unlock group leaderboards."
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save draft.");
@@ -308,7 +315,9 @@ function ScoreInner() {
       setPreview(data as PreviewScoresResult);
       previewDialogRef.current?.showModal();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not preview scores.");
+      setError(
+        err instanceof Error ? err.message : "Could not preview scores."
+      );
     } finally {
       setPreviewing(false);
     }
@@ -343,10 +352,12 @@ function ScoreInner() {
       await loadDay(profile.id, selectedDate);
       playGoldChime();
       setStatusMessage(
-        `Scores submitted for ${selectedDate}! Coins, streaks, and group leaderboards are updated.`
+        `Scores submitted for ${selectedDate}. Coins, streak, and leaderboards updated.`
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not submit scores.");
+      setError(
+        err instanceof Error ? err.message : "Could not submit scores."
+      );
       previewDialogRef.current?.close();
     } finally {
       setSubmitting(false);
@@ -358,107 +369,103 @@ function ScoreInner() {
   );
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="carved text-[38px] sm:text-[46px]">Daily Scoring</h1>
-          <p className="mt-1 inline-block rounded-full border-2 border-ink bg-parchment-light/95 px-3 py-0.5 text-sm font-bold text-[#6e3f1c]">
-            Enter earned marks for each task (0 for unfinished).
-            {deadlineLabel ? ` Deadline: ${deadlineLabel} (${profile?.time_zone}).` : ""}
-          </p>
-        </div>
-
-        <div
-          role="group"
-          aria-label="Choose scoring date"
-          className="flex flex-wrap gap-2"
-        >
-          {yesterday ? (
-            <button
-              type="button"
-              onClick={() => switchDate(yesterday)}
-              aria-pressed={selectedDate === yesterday}
-              className={
-                selectedDate === yesterday
-                  ? "bubble gold climb-btn"
-                  : "panel flex min-h-[48px] items-center rounded-[var(--r-m)] px-4 text-sm font-extrabold"
-              }
+    <div className="space-y-5">
+      <PageHeader
+        title="Daily Scoring"
+        subtitle={
+          selectedDate
+            ? `${selectedDate}${deadlineLabel ? ` · Deadline: ${deadlineLabel}` : ""}`
+            : "Record your earned marks."
+        }
+        action={
+          today && yesterday ? (
+            <div
+              role="group"
+              aria-label="Choose scoring date"
+              className="segmented"
             >
-              Yesterday ({yesterday}){yesterdayOpen ? " · Until noon" : " · Closed"}
-            </button>
-          ) : null}
-          {today ? (
-            <button
-              type="button"
-              onClick={() => switchDate(today)}
-              aria-pressed={selectedDate === today}
-              className={
-                selectedDate === today
-                  ? "bubble gold climb-btn"
-                  : "panel flex min-h-[48px] items-center rounded-[var(--r-m)] px-4 text-sm font-extrabold"
-              }
-            >
-              Today ({today})
-            </button>
-          ) : null}
-        </div>
-      </header>
+              <button
+                type="button"
+                className="segmented-item"
+                onClick={() => switchDate(yesterday)}
+                aria-pressed={selectedDate === yesterday}
+              >
+                Yesterday{!yesterdayOpen ? " · Closed" : ""}
+              </button>
+              <button
+                type="button"
+                className="segmented-item"
+                onClick={() => switchDate(today)}
+                aria-pressed={selectedDate === today}
+              >
+                Today
+              </button>
+            </div>
+          ) : null
+        }
+      />
 
       {error ? (
-        <p
-          role="alert"
-          className="rounded-[var(--r-m)] border-[3px] border-ink bg-[#ffdddd] px-4 py-3 text-sm font-bold text-[#6e0f0f]"
-        >
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       ) : null}
 
       {statusMessage ? (
-        <p
-          role="status"
-          aria-live="polite"
-          className="rounded-[var(--r-m)] border-[3px] border-ink bg-[#dcfce0] px-4 py-3 text-sm font-bold text-[#14531f]"
-        >
+        <p role="status" aria-live="polite" className="alert alert-success">
           {statusMessage}
         </p>
       ) : null}
 
       {loading ? (
-        <p className="panel rounded-[var(--r-l)] p-6 text-sm font-semibold">
-          Loading scoring sheet...
-        </p>
-      ) : !plan || plan.status !== "finalized" ? (
-        <section className="panel space-y-3 rounded-[var(--r-l)] p-6 text-center">
-          <h2 className="text-[24px]">No finalized plan for {selectedDate}</h2>
-          <p className="text-sm font-semibold text-muted-foreground">
-            Only finalized 100-mark plans can be scored.
+        <GameCard>
+          <p className="text-sm font-medium text-muted-foreground">
+            Loading scoring sheet...
           </p>
-          {selectedDate === today ? (
-            <div className="pt-2">
-              <Link href={`/planner?date=${today}`} className="bubble grape climb-btn">
-                Plan today
-              </Link>
-            </div>
-          ) : null}
-        </section>
+        </GameCard>
+      ) : !plan || plan.status !== "finalized" ? (
+        <GameCard variant="featured">
+          <EmptyState
+            icon={<ClipboardList className="size-6" />}
+            title={
+              selectedDate === today
+                ? "No plan for today"
+                : `No plan for ${selectedDate}`
+            }
+            description="Create and finalize a 100-point plan to start scoring."
+            action={
+              selectedDate === today ? (
+                <Link
+                  href={`/planner?date=${today}`}
+                  className="btn btn-primary"
+                >
+                  Create plan
+                </Link>
+              ) : undefined
+            }
+          />
+        </GameCard>
       ) : (
         <>
           {/* Score trail */}
-          <section className="panel rounded-[var(--r-l)] p-5">
+          <GameCard variant="featured">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="num text-[48px] sm:text-[56px]">
+              <p className="num text-[34px] text-espresso">
                 {liveTotal}
-                <span className="text-[24px] text-muted-foreground">/100</span>
+                <span className="font-sans text-[16px] font-semibold text-muted-foreground">
+                  {" "}
+                  / 100 points
+                </span>
               </p>
-              <span
-                className={
+              <StatusBadge
+                tone={
                   plan.score_status === "submitted"
-                    ? "pill bubble moss text-sm"
+                    ? "success"
                     : plan.score_status === "draft"
-                      ? "pill bubble gold text-sm"
+                      ? "warning"
                       : plan.score_status === "missed" || pastDeadline
-                        ? "pill bubble flame text-sm"
-                        : "pill bubble sky text-sm"
+                        ? "danger"
+                        : "info"
                 }
               >
                 {plan.score_status === "submitted"
@@ -466,94 +473,99 @@ function ScoreInner() {
                   : plan.score_status === "draft"
                     ? "Draft"
                     : pastDeadline
-                      ? "Closed / Missed"
+                      ? "Closed"
                       : "Pending"}
-              </span>
+              </StatusBadge>
             </div>
 
-            <div className="trail mt-3" aria-hidden="true">
-              <div
-                className="trail-fill trail-fill-elixir"
-                style={{ width: `${Math.min(100, Math.max(0, liveTotal))}%` }}
-              />
-              <div className="trail-mark" />
-            </div>
+            <ProgressMeter
+              label="Earned score"
+              value={liveTotal}
+              threshold={21}
+              tone={liveTotal >= 21 ? "green" : "warning"}
+              className="mt-3"
+            />
 
-            <p aria-live="polite" className="mt-2 text-sm font-extrabold">
+            <p
+              aria-live="polite"
+              className="mt-2 text-sm font-medium text-muted-foreground"
+            >
               {liveTotal >= 21
-                ? `Streak safe. +${liveTotal} coins.`
-                : `Streak breaks below 21. +${liveTotal} coins, then up to 70 deducted.`}
+                ? `Streak safe · +${liveTotal} coins on submit.`
+                : `Below 21 streak goal · +${liveTotal} coins, then up to 70 deducted if breaking an active streak.`}
             </p>
-          </section>
+          </GameCard>
 
           {isReadOnly ? (
-            <div className="panel flex items-start gap-3 rounded-[var(--r-l)] bg-[#ffdddd] p-5 text-[#6e0f0f]">
-              <Lock className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+            <div className="alert alert-error flex items-start gap-2.5">
+              <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <div>
-                <p className="font-extrabold">Scores locked (read-only)</p>
-                <p className="text-sm font-semibold">
+                <p className="font-bold">Scores locked (read-only)</p>
+                <p className="text-xs font-medium">
                   {isFuture
                     ? "You cannot score a future date before it starts."
-                    : `The noon submission deadline for ${selectedDate} passed on ${deadlineLabel} (${profile?.time_zone}).`}
+                    : `The noon deadline for ${selectedDate} passed on ${deadlineLabel} (${profile?.time_zone}).`}
                 </p>
               </div>
             </div>
           ) : null}
 
-          <section className="panel space-y-3 rounded-[var(--r-l)] p-5 sm:p-6">
-            <h2 className="text-[24px]">Tasks</h2>
+          <GameCard>
+            <h2 className="section-title mb-3">Record earned marks</h2>
 
-            {tasks.map((task) => (
-              <div
-                key={task.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--r-m)] border-[3px] border-ink bg-background p-4"
-              >
-                <div className="min-w-0 flex-1">
-                  <label
-                    htmlFor={`score-${task.id}`}
-                    className="block font-extrabold"
-                  >
-                    {task.title}
-                  </label>
-                  <p className="text-xs font-semibold text-muted-foreground">
-                    Assigned: {task.assigned_marks} marks
-                  </p>
-                </div>
+            <div className="space-y-2.5">
+              {tasks.map((task) => (
+                <div
+                  key={task.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-border-soft bg-[#fffdf8] px-3.5 py-2.5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <label
+                      htmlFor={`score-${task.id}`}
+                      className="block text-sm font-bold text-espresso"
+                    >
+                      {task.title}
+                    </label>
+                    <p className="text-xs font-medium text-muted-foreground">
+                      Max {task.assigned_marks} pts
+                    </p>
+                  </div>
 
-                <div className="flex items-center gap-2">
-                  <input
-                    id={`score-${task.id}`}
-                    type="number"
-                    min={0}
-                    max={task.assigned_marks}
-                    step={1}
-                    inputMode="numeric"
-                    readOnly={isReadOnly}
-                    value={scores[task.id] ?? ""}
-                    onChange={(e) =>
-                      setScores((prev) => ({
-                        ...prev,
-                        [task.id]: e.target.value,
-                      }))
-                    }
-                    placeholder="0"
-                    className="climb-input w-[96px] text-center"
-                  />
-                  <span className="pill bubble grape text-sm">
-                    /{task.assigned_marks}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <input
+                      id={`score-${task.id}`}
+                      type="number"
+                      min={0}
+                      max={task.assigned_marks}
+                      step={1}
+                      inputMode="numeric"
+                      readOnly={isReadOnly}
+                      value={scores[task.id] ?? ""}
+                      onChange={(e) =>
+                        setScores((prev) => ({
+                          ...prev,
+                          [task.id]: e.target.value,
+                        }))
+                      }
+                      placeholder="0"
+                      className="climb-input min-block-size-[40px] w-[78px] py-1.5 text-center"
+                    />
+                    <span className="num w-10 text-sm text-muted-foreground">
+                      / {task.assigned_marks}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
 
             {!isReadOnly ? (
-              <div className="flex flex-wrap justify-end gap-3 pt-3">
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-4">
                 {plan.score_status !== "submitted" ? (
                   <button
                     type="button"
                     disabled={savingDraft || previewing || submitting}
                     onClick={handleSaveDraft}
-                    className="bubble gold climb-btn"
+                    className="btn btn-secondary"
                   >
                     {savingDraft ? "Saving..." : "Save draft"}
                   </button>
@@ -562,17 +574,17 @@ function ScoreInner() {
                   type="button"
                   disabled={savingDraft || previewing || submitting}
                   onClick={handleOpenPreview}
-                  className="bubble moss climb-btn"
+                  className="btn btn-success"
                 >
                   {previewing
                     ? "Previewing..."
                     : plan.score_status === "submitted"
-                      ? "Update submitted scores"
+                      ? "Update scores"
                       : "Submit scores"}
                 </button>
               </div>
             ) : null}
-          </section>
+          </GameCard>
         </>
       )}
 
@@ -583,34 +595,37 @@ function ScoreInner() {
       >
         {preview ? (
           <div className="space-y-4">
-            <h2 id="preview-dialog-title" className="text-[24px]">
-              Confirm score submission
+            <h2 id="preview-dialog-title" className="text-[22px] text-espresso">
+              Confirm submission
             </h2>
-            <p className="num text-[44px]">
+            <p className="num text-[38px] text-espresso">
               {preview.total_earned}
-              <span className="text-[22px] text-muted-foreground">/100</span>
+              <span className="font-sans text-[18px] font-semibold text-muted-foreground">
+                {" "}
+                / 100
+              </span>
             </p>
 
-            <div className="space-y-2 rounded-[var(--r-m)] border-[3px] border-ink bg-background p-4 text-sm font-semibold">
+            <div className="panel-subtle space-y-2 text-sm">
               <div className="flex justify-between">
-                <span>Coin balance</span>
-                <strong>
-                  {preview.current_balance} → {preview.new_balance} coins
+                <span className="text-muted-foreground">Coin balance</span>
+                <strong className="text-espresso">
+                  {preview.current_balance} → {preview.new_balance}
                 </strong>
               </div>
               <div className="flex justify-between">
-                <span>Streak</span>
-                <strong>
+                <span className="text-muted-foreground">Streak</span>
+                <strong className="text-espresso">
                   {preview.current_streak} → {preview.new_streak} days
                 </strong>
               </div>
               {preview.deduction > 0 ? (
-                <p className="pt-1 font-extrabold text-flame">
-                  Streak breaks: up to 70 coins deducted ({preview.deduction}{" "}
-                  deducted after earned coins).
+                <p className="pt-1 text-xs font-bold text-[#7d1b1b]">
+                  Streak breaks: {preview.deduction} coins deducted after earned
+                  coins.
                 </p>
               ) : (
-                <p className="pt-1 font-extrabold">
+                <p className="pt-1 text-xs font-bold text-[#1c5c12]">
                   {preview.outcome === "qualified"
                     ? "Qualifying score (21+): streak continues!"
                     : "Score below 21: no active streak to deduct."}
@@ -618,11 +633,11 @@ function ScoreInner() {
               )}
             </div>
 
-            <div className="flex flex-wrap justify-end gap-3 pt-2">
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => previewDialogRef.current?.close()}
-                className="bubble sky climb-btn"
+                className="btn btn-tertiary"
               >
                 Cancel
               </button>
@@ -630,7 +645,7 @@ function ScoreInner() {
                 type="button"
                 disabled={submitting}
                 onClick={handleConfirmSubmit}
-                className="bubble moss climb-btn"
+                className="btn btn-success"
               >
                 {submitting ? "Submitting..." : "Confirm & submit"}
               </button>
@@ -646,9 +661,11 @@ export default function ScorePage() {
   return (
     <Suspense
       fallback={
-        <p className="panel rounded-[var(--r-l)] p-6 text-sm font-semibold">
-          Loading scoring sheet...
-        </p>
+        <GameCard>
+          <p className="text-sm font-medium text-muted-foreground">
+            Loading scoring sheet...
+          </p>
+        </GameCard>
       }
     >
       <ScoreInner />

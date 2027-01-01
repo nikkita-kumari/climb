@@ -12,9 +12,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       </Suspense>
       <main
         id="main-content"
-        className="mx-auto w-full max-w-[940px] flex-1 px-4 pt-5 pb-28 sm:px-6 md:py-10 md:pb-12"
+        className="mx-auto w-full max-w-[820px] flex-1 px-4 pt-4 pb-24 sm:px-6 md:py-8 md:pb-12"
       >
-        <div className="mb-3 flex justify-end md:hidden">
+        <div className="mb-2 flex justify-end md:hidden">
           <SoundToggleButton compact />
         </div>
         {children}

@@ -79,8 +79,8 @@ export function SoundToggleButton({ compact = false }: { compact?: boolean }) {
       title={muted ? "Unmute sound effects" : "Mute sound effects"}
       className={
         compact
-          ? "bubble gold flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[12px] p-2 text-[#26160a]"
-          : "bubble gold climb-btn w-full gap-2 text-sm"
+          ? "inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-[10px] border-2 border-ink bg-parchment-light/95 p-2 text-espresso shadow-[0_2px_0_rgba(44,26,14,0.3)] hover:bg-gold-soft"
+          : "btn btn-sm w-full justify-start border border-[#f8ecd6]/25 bg-[#5e3518]/60 text-[#f8ecd6] hover:bg-[#5e3518]"
       }
     >
       {muted ? (

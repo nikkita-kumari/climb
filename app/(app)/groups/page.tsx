@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Users } from "lucide-react";
+import { ChevronRight, Users } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
   type FormEvent,
 } from "react";
+import { GameCard, PageHeader, StatusBadge } from "@/components/game-ui";
 import { playGoldChime } from "@/lib/sound";
 import { createClient } from "@/lib/supabase/client";
 import { getBrowserTimeZone, getTimeZoneOptions } from "@/lib/timezones";
@@ -110,7 +111,9 @@ export default function GroupsPage() {
         setInvites((invitesRes.data ?? []) as InviteRow[]);
       } catch (err) {
         if (active) {
-          setError(err instanceof Error ? err.message : "Could not load groups.");
+          setError(
+            err instanceof Error ? err.message : "Could not load groups."
+          );
         }
       } finally {
         if (active) setLoading(false);
@@ -175,7 +178,7 @@ export default function GroupsPage() {
       }
 
       if (accept) playGoldChime();
-      setStatusMessage(accept ? "Joined group!" : "Invitation declined.");
+      setStatusMessage(accept ? "Joined group." : "Invitation declined.");
       await loadData();
     } catch (err) {
       setError(
@@ -187,48 +190,42 @@ export default function GroupsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="carved text-[38px] sm:text-[46px]">Friend Groups</h1>
-        <p className="mt-1 inline-block rounded-full border-2 border-ink bg-parchment-light/95 px-3 py-0.5 text-sm font-bold text-[#6e3f1c]">
-          Share finalized daily plans and compete on gated daily leaderboards.
-        </p>
-      </header>
+    <div className="space-y-5">
+      <PageHeader
+        title="Groups"
+        subtitle="Share finalized plans and compare daily scores after submitting."
+      />
 
       {error ? (
-        <p
-          role="alert"
-          className="rounded-[var(--r-m)] border-[3px] border-ink bg-[#ffdddd] px-4 py-3 text-sm font-bold text-[#6e0f0f]"
-        >
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       ) : null}
 
       {statusMessage ? (
-        <p
-          role="status"
-          aria-live="polite"
-          className="rounded-[var(--r-m)] border-[3px] border-ink bg-[#dcfce0] px-4 py-3 text-sm font-bold text-[#14531f]"
-        >
+        <p role="status" aria-live="polite" className="alert alert-success">
           {statusMessage}
         </p>
       ) : null}
 
-      {/* Pending invitations */}
       {invites.length > 0 ? (
-        <section className="panel rounded-[var(--r-l)] p-5 sm:p-6">
-          <h2 className="text-[24px]">Pending invitations</h2>
-          <ul className="mt-4 space-y-3">
+        <GameCard variant="featured">
+          <div className="mb-3 flex items-center gap-2">
+            <h2 className="section-title">Pending invitations</h2>
+            <StatusBadge tone="warning">{invites.length}</StatusBadge>
+          </div>
+          <ul className="divide-y divide-border/20">
             {invites.map((inv) => (
               <li
                 key={inv.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--r-m)] border-[3px] border-ink bg-gold p-4 text-[#26160a]"
+                className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
               >
                 <div>
-                  <p className="font-extrabold">{inv.group_name}</p>
-                  <p className="text-sm font-semibold">
-                    Invited by {inv.invited_by_name} · Time zone:{" "}
-                    {inv.group_time_zone}
+                  <p className="text-sm font-bold text-espresso">
+                    {inv.group_name}
+                  </p>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Invited by {inv.invited_by_name} · {inv.group_time_zone}
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -236,7 +233,7 @@ export default function GroupsPage() {
                     type="button"
                     disabled={respondingId === inv.id}
                     onClick={() => handleRespondInvite(inv.id, true)}
-                    className="bubble moss climb-btn"
+                    className="btn btn-success btn-sm"
                   >
                     Accept
                   </button>
@@ -244,7 +241,7 @@ export default function GroupsPage() {
                     type="button"
                     disabled={respondingId === inv.id}
                     onClick={() => handleRespondInvite(inv.id, false)}
-                    className="bubble flame climb-btn"
+                    className="btn btn-tertiary btn-sm"
                   >
                     Decline
                   </button>
@@ -252,55 +249,59 @@ export default function GroupsPage() {
               </li>
             ))}
           </ul>
-        </section>
+        </GameCard>
       ) : null}
 
-      {/* My groups */}
-      <section className="panel rounded-[var(--r-l)] p-5 sm:p-6">
-        <h2 className="text-[24px]">Your groups</h2>
-
+      <GameCard>
+        <h2 className="section-title mb-2">Your groups</h2>
         {loading ? (
-          <p className="mt-3 text-sm font-semibold text-muted-foreground">
+          <p className="text-sm font-medium text-muted-foreground">
             Loading groups...
           </p>
         ) : groups.length === 0 ? (
-          <p className="mt-3 text-sm font-semibold text-muted-foreground">
-            You aren&apos;t in any groups yet. Create one below or wait for an
-            invite!
+          <p className="text-sm font-medium text-muted-foreground">
+            You aren&apos;t in any groups yet. Create one below to get started.
           </p>
         ) : (
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+          <ul className="divide-y divide-border/20">
             {groups.map((g) => (
               <li key={g.id}>
                 <Link
                   href={`/groups/${g.id}`}
-                  className="flex h-full flex-col justify-between rounded-[var(--r-m)] border-[3px] border-ink bg-background p-4 no-underline hover:bg-muted"
+                  className="flex items-center justify-between gap-3 py-3 no-underline hover:text-espresso"
                 >
-                  <div className="flex items-center gap-2">
-                    <Users className="size-5 shrink-0" aria-hidden="true" />
-                    <span className="text-lg font-extrabold">{g.name}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-9 items-center justify-center rounded-[10px] border border-border-soft bg-parchment-mid text-[#6e4b28]">
+                      <Users className="size-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-bold text-espresso">{g.name}</p>
+                      <p className="text-xs font-medium text-muted-foreground">
+                        {g.time_zone}
+                      </p>
+                    </div>
                   </div>
-                  <p className="mt-2 text-xs font-extrabold text-muted-foreground">
-                    Time zone: {g.time_zone}
-                  </p>
+                  <ChevronRight
+                    className="size-4 text-muted-foreground"
+                    aria-hidden="true"
+                  />
                 </Link>
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </GameCard>
 
-      {/* Create group */}
-      <section className="panel rounded-[var(--r-l)] p-5 sm:p-6">
-        <h2 className="text-[24px]">Create a group</h2>
+      <GameCard>
+        <h2 className="section-title">Create a group</h2>
         <form
           onSubmit={handleCreateGroup}
-          className="mt-4 max-w-[460px] space-y-4"
+          className="mt-3 max-w-[440px] space-y-3.5"
         >
           <div>
             <label
               htmlFor="group-name"
-              className="mb-1 block text-sm font-extrabold"
+              className="mb-1 block text-xs font-bold text-espresso"
             >
               Group name
             </label>
@@ -319,19 +320,12 @@ export default function GroupsPage() {
           <div>
             <label
               htmlFor="group-tz"
-              className="mb-1 block text-sm font-extrabold"
+              className="mb-1 block text-xs font-bold text-espresso"
             >
               Group time zone
             </label>
-            <p
-              id="group-tz-hint"
-              className="mb-1 text-xs font-semibold text-muted-foreground"
-            >
-              Used to pick the default leaderboard date.
-            </p>
             <select
               id="group-tz"
-              aria-describedby="group-tz-hint"
               value={timeZone}
               onChange={(e) => setTzOverride(e.target.value)}
               className="climb-input"
@@ -347,12 +341,12 @@ export default function GroupsPage() {
           <button
             type="submit"
             disabled={creating}
-            className="bubble grape climb-btn"
+            className="btn btn-primary"
           >
             {creating ? "Creating..." : "Create group"}
           </button>
         </form>
-      </section>
+      </GameCard>
     </div>
   );
 }

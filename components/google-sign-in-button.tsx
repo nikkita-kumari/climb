@@ -49,10 +49,7 @@ export function GoogleSignInButton({
   return (
     <div className={`w-full ${className}`}>
       {error ? (
-        <p
-          role="alert"
-          className="mb-3 rounded-[var(--r-s)] border-[3px] border-ink bg-[#ffdddd] px-3 py-2 text-sm font-bold text-[#6e0f0f]"
-        >
+        <p role="alert" className="alert alert-error mb-3">
           {error}
         </p>
       ) : null}
@@ -61,7 +58,7 @@ export function GoogleSignInButton({
         type="button"
         disabled={loading}
         onClick={handleGoogleSignIn}
-        className="bubble climb-btn w-full gap-3 bg-gradient-to-b from-[#ffffff] to-[#f1ebda] text-[#26160a]"
+        className="btn btn-primary w-full gap-3 bg-gradient-to-b from-[#ffffff] to-[#f4ecda] font-sans font-bold text-espresso"
       >
         <svg
           aria-hidden="true"

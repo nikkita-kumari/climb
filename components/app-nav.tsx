@@ -20,7 +20,7 @@ const NAV_ITEMS = [
   { href: "/score", label: "Scoring", shortLabel: "Score", Icon: Target },
   { href: "/history", label: "History", shortLabel: "History", Icon: History },
   { href: "/groups", label: "Groups", shortLabel: "Groups", Icon: Users },
-  { href: "/notifications", label: "Notifications", shortLabel: "Alerts", Icon: Bell },
+  { href: "/notifications", label: "Alerts", shortLabel: "Alerts", Icon: Bell },
   { href: "/settings", label: "Settings", shortLabel: "Settings", Icon: Settings },
 ] as const;
 
@@ -37,16 +37,16 @@ export function AppNav() {
         Skip to main content
       </a>
 
-      {/* Desktop carved oak wood sidebar */}
-      <aside className="coc-wood-frame hidden rounded-none border-y-0 border-s-0 md:sticky md:top-0 md:z-20 md:flex md:h-dvh md:w-[244px] md:shrink-0 md:flex-col md:px-4 md:py-6">
+      {/* Desktop sidebar: calm carved oak navigation */}
+      <aside className="coc-wood-frame hidden rounded-none border-y-0 border-s-0 md:sticky md:top-0 md:z-20 md:flex md:h-dvh md:w-[224px] md:shrink-0 md:flex-col md:px-3.5 md:py-5">
         <Link
           href="/dashboard"
-          className="carved mb-6 block text-center text-[44px] leading-none tracking-wide no-underline"
+          className="carved mb-6 block text-center text-[38px] leading-none tracking-wide no-underline"
         >
           CLIMB
         </Link>
 
-        <nav aria-label="Primary" className="flex flex-1 flex-col gap-2">
+        <nav aria-label="Primary" className="flex flex-1 flex-col gap-1">
           {NAV_ITEMS.map(({ href, label, Icon }) => {
             const active = isActive(href);
             return (
@@ -56,24 +56,24 @@ export function AppNav() {
                 aria-current={active ? "page" : undefined}
                 className={
                   active
-                    ? "bubble gold flex min-h-[46px] items-center gap-3 rounded-[14px] px-3.5 py-2 text-[17px] font-display tracking-wide no-underline"
-                    : "flex min-h-[46px] items-center gap-3 rounded-[14px] border-[3px] border-transparent px-3.5 py-2 text-[16px] font-bold text-[#fff4df] no-underline transition hover:border-[#26160a] hover:bg-[#6e3f1c]/70"
+                    ? "flex min-h-[42px] items-center gap-3 rounded-[12px] border-2 border-ink bg-gold px-3 text-[15px] font-bold text-espresso no-underline shadow-[0_2px_0_#2c1a0e]"
+                    : "flex min-h-[42px] items-center gap-3 rounded-[12px] border-2 border-transparent px-3 text-[15px] font-semibold text-[#f8ecd6] no-underline transition-colors hover:bg-[#5e3518]/65 hover:text-white"
                 }
               >
-                <Icon className="size-5 shrink-0" aria-hidden="true" />
+                <Icon className="size-[18px] shrink-0" aria-hidden="true" />
                 <span>{label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="mt-4 space-y-2 pt-3">
-          <InstallAppButton className="w-full text-sm" label="Install app" />
+        <div className="mt-4 space-y-2 border-t border-[#f8ecd6]/15 pt-3">
+          <InstallAppButton className="w-full" label="Install app" />
           <SoundToggleButton />
         </div>
       </aside>
 
-      {/* Mobile carved oak bottom bar */}
+      {/* Mobile bottom bar: clean, compact, thumb-friendly */}
       <nav
         aria-label="Primary"
         className="coc-wood-frame fixed inset-x-0 bottom-0 z-40 rounded-none border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] md:hidden"
@@ -88,11 +88,11 @@ export function AppNav() {
                   aria-current={active ? "page" : undefined}
                   className={
                     active
-                      ? "bubble gold flex min-h-[48px] flex-col items-center justify-center rounded-[12px] px-0.5 py-1 text-[10px] font-display leading-tight no-underline"
-                      : "flex min-h-[48px] flex-col items-center justify-center rounded-[12px] border-2 border-transparent px-0.5 py-1 text-[10px] font-bold leading-tight text-[#fff4df] no-underline"
+                      ? "flex min-h-[48px] flex-col items-center justify-center rounded-[10px] bg-parchment-light px-0.5 py-1 text-[10px] font-bold leading-tight text-espresso no-underline shadow-[0_1px_0_#2c1a0e]"
+                      : "flex min-h-[48px] flex-col items-center justify-center rounded-[10px] px-0.5 py-1 text-[10px] font-semibold leading-tight text-[#f4e5c8] no-underline"
                   }
                 >
-                  <Icon className="size-4 shrink-0" aria-hidden="true" />
+                  <Icon className="size-[18px] shrink-0" aria-hidden="true" />
                   <span className="mt-0.5 truncate">{shortLabel}</span>
                 </Link>
               </li>

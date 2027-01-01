@@ -2,7 +2,7 @@ export function VillageBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-75 select-none"
     >
       {/* Slow drifting cloud shadows */}
       <div className="coc-cloud absolute top-[10%] left-0 h-28 w-[34vw] min-w-[220px] rounded-full bg-[#2f6d12]/16 blur-xl" />
@@ -14,7 +14,7 @@ export function VillageBackdrop() {
       {/* Sparkling animated corner stream (top-right) */}
       <svg
         viewBox="0 0 280 260"
-        className="absolute top-0 right-0 h-[210px] w-[230px] opacity-95 sm:h-[260px] sm:w-[280px]"
+        className="absolute top-0 right-0 h-[150px] w-[165px] opacity-80 sm:h-[200px] sm:w-[220px]"
         fill="none"
       >
         <path
@@ -72,7 +72,7 @@ export function VillageBackdrop() {
       {/* Left border pine cluster + mossy boulder + campfire */}
       <svg
         viewBox="0 0 220 340"
-        className="absolute bottom-4 -left-4 h-[250px] w-[165px] sm:h-[310px] sm:w-[205px]"
+        className="absolute bottom-14 -left-8 h-[210px] w-[140px] md:bottom-2 md:-left-4 md:h-[260px] md:w-[175px]"
       >
         {/* Ground shadow */}
         <ellipse cx="88" cy="242" rx="68" ry="18" fill="#47911c" opacity="0.55" />
@@ -145,7 +145,7 @@ export function VillageBackdrop() {
       {/* Right border swaying pines + boulders + wildflowers */}
       <svg
         viewBox="0 0 210 290"
-        className="absolute right-0 bottom-8 hidden h-[240px] w-[170px] sm:block lg:h-[280px] lg:w-[205px]"
+        className="absolute right-0 bottom-6 hidden h-[210px] w-[150px] lg:block lg:h-[250px] lg:w-[180px]"
       >
         <ellipse cx="132" cy="212" rx="60" ry="16" fill="#47911c" opacity="0.55" />
         <g className="coc-sway-slow">
