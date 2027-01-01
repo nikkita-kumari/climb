@@ -12,7 +12,7 @@ import {
 } from "@/components/game-ui";
 import { playElixirBloop, playGoldChime } from "@/lib/sound";
 import { createClient } from "@/lib/supabase/client";
-import { formatLocalDate } from "@/lib/timezones";
+import { formatGmtOffset, formatLocalDate } from "@/lib/timezones";
 import type { DailyPlanRow, ProfileRow, TaskRow } from "@/lib/types";
 
 type DraftTask = {
@@ -351,7 +351,7 @@ function PlannerInner() {
   return (
     <div className="space-y-5">
       <PageHeader
-        meta={profile ? `${profile.time_zone}` : undefined}
+        meta={profile ? formatGmtOffset(profile.time_zone) : undefined}
         title="Daily Planner"
         subtitle={
           selectedDate
@@ -583,7 +583,7 @@ function PlannerInner() {
               <strong>Lock rule:</strong>{" "}
               {isSelectedToday
                 ? "today's plan cannot be changed after you finalize it."
-                : "you can still edit tomorrow's plan until midnight in your time zone."}
+                : "you can still edit tomorrow's plan until midnight in your GMT offset."}
             </li>
           </ul>
           <div className="flex flex-wrap justify-end gap-2 pt-2">

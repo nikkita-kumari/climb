@@ -12,6 +12,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { DayCountdown } from "@/components/day-countdown";
 import {
   EmptyState,
   GameCard,
@@ -21,7 +22,7 @@ import {
   StatusBadge,
 } from "@/components/game-ui";
 import { createClient } from "@/lib/supabase/client";
-import { formatLocalDate } from "@/lib/timezones";
+import { formatGmtOffset, formatLocalDate } from "@/lib/timezones";
 import type {
   DailyOutcomeRow,
   DailyPlanRow,
@@ -199,7 +200,11 @@ export default function DashboardPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        meta={today ? `${today} · ${profile?.time_zone ?? ""}` : undefined}
+        meta={
+          today && profile
+            ? `${today} · ${formatGmtOffset(profile.time_zone)}`
+            : undefined
+        }
         title={profile ? `Hi, ${profile.display_name}` : "Home"}
         subtitle={
           isTodaySubmitted
@@ -244,6 +249,7 @@ export default function DashboardPage() {
               label="Best"
               value={`${streak?.longest_streak ?? 0}d`}
             />
+            {profile ? <DayCountdown timeZone={profile.time_zone} /> : null}
           </div>
 
           {/* Single contextual primary focus card */}

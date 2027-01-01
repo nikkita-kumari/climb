@@ -7,7 +7,7 @@ import { InstallAppButton } from "@/components/install-app-button";
 import { ThemeSelector } from "@/components/theme-provider";
 import { playGoldChime } from "@/lib/sound";
 import { createClient } from "@/lib/supabase/client";
-import { getTimeZoneOptions } from "@/lib/timezones";
+import { getGmtSelectOptions } from "@/lib/timezones";
 
 type ProfileRow = {
   id: string;
@@ -32,7 +32,7 @@ export default function SettingsPage() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [dialogError, setDialogError] = useState<string | null>(null);
 
-  const tzOptions = useMemo(() => getTimeZoneOptions(timeZone), [timeZone]);
+  const tzOptions = useMemo(() => getGmtSelectOptions(timeZone), [timeZone]);
 
   useEffect(() => {
     let active = true;
@@ -169,7 +169,7 @@ export default function SettingsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Settings"
-        subtitle="Manage your profile, local time zone, and account."
+        subtitle="Manage your profile, GMT offset, and account."
       />
 
       <GameCard>
@@ -236,13 +236,13 @@ export default function SettingsPage() {
                 htmlFor="time-zone"
                 className="mb-1 block text-xs font-bold text-espresso"
               >
-                Time zone
+                GMT offset
               </label>
               <p
                 id="tz-help"
                 className="mb-1 text-xs font-medium text-muted-foreground"
               >
-                Days start at midnight; yesterday&apos;s scoring closes at noon.
+                Days reset at 12:00 AM; yesterday&apos;s scoring closes at noon.
               </p>
               <select
                 id="time-zone"
@@ -252,8 +252,8 @@ export default function SettingsPage() {
                 className="climb-input"
               >
                 {tzOptions.map((tz) => (
-                  <option key={tz} value={tz}>
-                    {tz}
+                  <option key={tz.value} value={tz.value}>
+                    {tz.label}
                   </option>
                 ))}
               </select>

@@ -18,6 +18,7 @@ import {
   StatusBadge,
 } from "@/components/game-ui";
 import { createClient } from "@/lib/supabase/client";
+import { formatGmtOffset } from "@/lib/timezones";
 import type { GroupDayResult } from "@/lib/types";
 
 function GroupDetailInner() {
@@ -226,7 +227,7 @@ function GroupDetailInner() {
             title={groupDay?.group_name ?? "Group"}
             subtitle={
               groupDay
-                ? `${groupDay.group_time_zone} · ${groupDay.members.length} members`
+                ? `${formatGmtOffset(groupDay.group_time_zone)} · ${groupDay.members.length} members`
                 : "Loading group..."
             }
             action={
@@ -359,7 +360,7 @@ function GroupDetailInner() {
                         {member.display_name}
                       </h3>
                       <p className="text-xs font-medium text-muted-foreground">
-                        {member.role} · {member.time_zone}
+                        {member.role} · {formatGmtOffset(member.time_zone)}
                       </p>
                     </div>
                     <StatusBadge

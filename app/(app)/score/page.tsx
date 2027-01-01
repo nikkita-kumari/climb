@@ -13,7 +13,7 @@ import {
 } from "@/components/game-ui";
 import { playGoldChime } from "@/lib/sound";
 import { createClient } from "@/lib/supabase/client";
-import { formatLocalDate } from "@/lib/timezones";
+import { formatGmtOffset, formatLocalDate } from "@/lib/timezones";
 import type {
   DailyPlanRow,
   PreviewScoresResult,
@@ -504,7 +504,7 @@ function ScoreInner() {
                 <p className="text-xs font-medium">
                   {isFuture
                     ? "You cannot score a future date before it starts."
-                    : `The noon deadline for ${selectedDate} passed on ${deadlineLabel} (${profile?.time_zone}).`}
+                    : `The noon deadline for ${selectedDate} passed on ${deadlineLabel} (${profile ? formatGmtOffset(profile.time_zone) : "GMT+00:00"}).`}
                 </p>
               </div>
             </div>

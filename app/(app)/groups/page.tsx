@@ -14,7 +14,11 @@ import {
 import { GameCard, PageHeader, StatusBadge } from "@/components/game-ui";
 import { playGoldChime } from "@/lib/sound";
 import { createClient } from "@/lib/supabase/client";
-import { getBrowserTimeZone, getTimeZoneOptions } from "@/lib/timezones";
+import {
+  formatGmtOffset,
+  getBrowserTimeZone,
+  getGmtSelectOptions,
+} from "@/lib/timezones";
 import type { GroupRow, InviteRow } from "@/lib/types";
 
 const noopSubscribe = () => () => {};
@@ -39,7 +43,7 @@ export default function GroupsPage() {
   const [respondingId, setRespondingId] = useState<string | null>(null);
 
   const timeZone = tzOverride ?? detectedTz;
-  const tzOptions = useMemo(() => getTimeZoneOptions(timeZone), [timeZone]);
+  const tzOptions = useMemo(() => getGmtSelectOptions(timeZone), [timeZone]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -225,7 +229,8 @@ export default function GroupsPage() {
                     {inv.group_name}
                   </p>
                   <p className="text-xs font-medium text-muted-foreground">
-                    Invited by {inv.invited_by_name} · {inv.group_time_zone}
+                    Invited by {inv.invited_by_name} ·{" "}
+                    {formatGmtOffset(inv.group_time_zone)}
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -277,7 +282,7 @@ export default function GroupsPage() {
                     <div>
                       <p className="text-sm font-bold text-espresso">{g.name}</p>
                       <p className="text-xs font-medium text-muted-foreground">
-                        {g.time_zone}
+                        {formatGmtOffset(g.time_zone)}
                       </p>
                     </div>
                   </div>
@@ -322,7 +327,7 @@ export default function GroupsPage() {
               htmlFor="group-tz"
               className="mb-1 block text-xs font-bold text-espresso"
             >
-              Group time zone
+              Group GMT offset
             </label>
             <select
               id="group-tz"
@@ -331,8 +336,8 @@ export default function GroupsPage() {
               className="climb-input"
             >
               {tzOptions.map((tz) => (
-                <option key={tz} value={tz}>
-                  {tz}
+                <option key={tz.value} value={tz.value}>
+                  {tz.label}
                 </option>
               ))}
             </select>
